@@ -59,9 +59,9 @@ _Replace this section with one subsection per major use case._
 
 
 
-<br>
-<br>
-<br>
+<br />
+<br />
+<br />
 
 _Template Below...we need a bunch more cases...ideas:_
 - browse ESPN without seeing spoilers
