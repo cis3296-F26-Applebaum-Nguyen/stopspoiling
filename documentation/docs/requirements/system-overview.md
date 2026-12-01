@@ -3,35 +3,82 @@ sidebar_position: 1
 ---
 
 # System Overview
-- Explain the project's goals, what the application will accomplish, and why users should use it.
-- Include a project abstract, top-level requirements, conceptual design, required resources, and background references.
-- Compare your approach to similar products or projects in plain, professional language.
 
-StopSpoilers can blur out sports scores in a web browser.  Many fans wait until they get home from work to watch a game, and there's nothing worse than accidentally ruining the result when you've waited all day to watch your team.  It's also useful for fans in different time zones that don't watch sports live, or for people who simply wait until the end of a game to skip commercials and don't want spoilers.  
-
+StopSpoiling can blur out NBA scores on ESPN.com. Many fans wait until they get home from work to watch a game, and there's nothing worse than accidentally ruining the result when you've waited all day to watch your team. It's also useful for fans in different time zones who don't watch games live, or for people who simply wait until the end of a game to skip commercials and don't want spoilers.
 
 ## Purpose
 
-Replace this section with an initial description of the project goals. Explain what the application will accomplish, why a user should use it, and why this approach is better suited to the problem than existing alternatives.
+StopSpoiling lets fans watch NBA games on their own schedule without seeing the result first. The user picks the teams they follow. The extension uses the real NBA schedule to know which games to protect, and it hides scores for those games on ESPN.com for 48 hours after each game starts. When the user finishes a game, they mark it as **Watched**, and only that game's results come back.
+
+Other ways to avoid spoilers have gaps. Staying offline is hard to do for a whole day. Muting words on one social site does not help on other sites. Most spoiler blocker extensions make the user type and update every keyword by hand. StopSpoiling builds its list from the schedule, unlocks one game at a time, and is free and open source with no browsing-history collection.
 
 ## Project Abstract
 
-Replace this section with a concise project description. Include the top-level requirements, conceptual design, and background references to similar products.
-
-Keep the abstract direct and professional. Avoid framing the project as a class assignment, team biography, sales pitch, or generic AI-written marketing copy.
+StopSpoiling is a free, open-source Chrome extension for NBA fans who watch games after they happen. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
 ## Top-Level Requirements
 
-Describe what the product does and how it does it from the user's point of view at a high level.
+- Pick NBA teams to add to a **Watch List**.
+- See each team's previous and next game in the popup, and whether that game is blurred or watched.
+- Browse ESPN.com with scores for unwatched games blurred.
+- Click a blurred score and confirm to reveal just that one score. It is blurred again when the page reloads.
+- Click **Watched** to unlock one game at a time, or **Unwatched** to blur it again.
+- Keep scores blurred for 48 hours after a game starts, and change that window if needed.
+- Pause blocking on the current site or on all sites.
+- Refresh the schedule by hand with a refresh button.
+- See a **"Spoilers Ahead!"** warning if no schedule can be loaded.
+
+The system will:
+
+- Update the game schedule every 3 hours, and keep the last good copy if an update fails.
+- Hide scores before they appear on screen.
+- Keep working on pages that load more content as the user scrolls.
+- Never collect browsing history. The only network request is downloading `schedule.json`.
+- Be tested on ESPN.com.
 
 ## Conceptual Design
 
-Describe the initial design concept, including hardware or software architecture, programming language, operating system, frameworks, services, or major technical choices.
+StopSpoiling has two main parts: a **schedule updater** and a **Chrome extension**.
+
+**Data flow:** TheSportsDB → GitHub Actions → `schedule.json` on GitHub Pages → Chrome extension → ESPN.com
+
+- **Schedule updater (Node.js, TypeScript):** a scheduled GitHub Actions job pulls the NBA schedule from TheSportsDB [2], converts it into one shared format, and publishes a `schedule.json` file to GitHub Pages. Each data source follows the same interface, so new sources can be added later. API keys stay in GitHub Actions secrets, and no separate server is needed.
+- **Chrome extension (TypeScript, Manifest V3):** a React popup for managing teams, watched games, the no-spoiler window, pausing, and manual refresh; a content script that runs only on ESPN.com and blurs scores with CSS [1] before they appear, using `MutationObserver` to catch new content while scrolling; and a background service worker that downloads the schedule every 3 hours and saves it in Chrome storage.
+- **Matching engine (TypeScript):** finds team names and nicknames ("76ers," "Sixers," "PHI") and score patterns ("112-108"), only for protected games. A game is protected when one of its teams is on the Watch List, it is not marked **Watched**, it is inside the no-spoiler window, and protection is not paused.
+
+**Testing:** Vitest for unit tests, and GitHub Actions to run tests on every pull request.
+
+**Already exists:** Chrome Extension APIs, React, Vite, Node.js, Yarn, Vitest, GitHub Actions and Pages, and the TheSportsDB API. **Built by this project:** the matching engine, page blurring, schedule updater, team nickname data, popup, and all tests.
+
+See the [System Architecture](./system-block-diagram.md) page for the block diagram and component details.
 
 ## Required Resources
 
-Discuss what your team needs to develop the project. Include background knowledge, hardware resources, software resources, accounts, services, and anything outside the standard Computer Science Department lab resources.
+**Background knowledge:** TypeScript, Chrome extensions, React, REST APIs, regular expressions, and testing.
+
+**Software:** Chrome, Node.js, Yarn, any code editor, Git, and GitHub. All are free.
+
+**Hardware:** any laptop works. No special hardware is needed.
+
+**Outside accounts:** one free TheSportsDB account [2]. TheSportsDB's free key returns limited results on some calls. If that is not enough, the updater will save full season schedules and filter them itself. API keys are stored in GitHub Actions secrets. A Chrome Web Store developer account is only needed if the team publishes the extension. No paid services are planned, and nothing outside the standard Computer Science Department lab resources is required.
 
 ## Background & References
 
-Describe similar products or projects and cite your sources. If similar open-source projects exist, state whether your team will use existing source and to what extent. If similar closed-source products exist, explain how your project is similar and different.
+Many fans watch games later because of work, school, or time zones. Today, their main options are to stay offline or mute words on a single site. X's keyword muting only filters content inside X, and its help page notes that muted content can still appear in search [6].
+
+Similar products:
+
+- **SpoilerProtection [3]:** advertises spoiler hiding across social, video, search, and news sites. The user sets up the words to block.
+- **ScoreBlur [4]:** advertises automatic soccer and basketball score and thumbnail blurring. Its listing describes a paid extension with a free trial.
+- **Spoiler Slayer [5]:** an open-source TV and movie spoiler blocker with shared lists, custom filters, and reveal controls. The team may study how it hides content but will not reuse its code.
+
+StopSpoiling is different because it is schedule-aware, unlocks one game at a time, is free and open source, and is planned to collect no browsing data. These are planned features, not claims that other blockers could never do the same. No code from closed-source products will be used.
+
+**References**
+
+1. Chrome for Developers, "Content scripts." https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts
+2. TheSportsDB, "Free Sports API Documentation." https://www.thesportsdb.com/documentation
+3. Chrome Web Store, "SpoilerProtection." https://chromewebstore.google.com/detail/spoilerprotection/eelacikjiplnmdingehjfdjcfegclmkg
+4. Chrome Web Store, "ScoreBlur - Hide Football Score Spoilers." https://chromewebstore.google.com/detail/scoreblur-hide-football-s/blkbooepcilfejmilklgpejkdedallii
+5. GitHub, "brettp/spoiler-slayer." https://github.com/brettp/spoiler-slayer
+6. X Help Center, "How to use advanced muting options." https://help.x.com/en/using-x/advanced-x-mute-options
