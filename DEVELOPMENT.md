@@ -1,6 +1,6 @@
 # Development setup
 
-Use Node.js 20 or newer and Yarn Classic 1.22.22. From the repository root:
+Use Node.js 22.12 or newer (see `.nvmrc`) and Yarn Classic 1.22.22. From the repository root:
 
 ```sh
 yarn install --frozen-lockfile
