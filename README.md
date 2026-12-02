@@ -10,7 +10,7 @@ A Google Chrome extension that hides NBA scores on ESPN.com until the user has w
 
 The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
-> **Project status:** StopSpoiling is in the planning stage. The features below describe the first version the team plans to build. They are not working yet.
+> **Project status:** StopSpoiling is in development. The extension loads in Chrome but does not blur scores yet. The features below describe the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
 
 ## High-Level Requirements
 

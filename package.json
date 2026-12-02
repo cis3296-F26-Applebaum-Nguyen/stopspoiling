@@ -5,9 +5,16 @@
   "engines": { "node": ">=22.12" },
   "workspaces": ["apps/*", "packages/*", "services/*"],
   "scripts": {
+    "dev": "yarn workspace @stopspoiling/extension dev",
+    "build": "yarn workspace @stopspoiling/extension build",
+    "zip": "yarn workspace @stopspoiling/extension zip",
+    "test": "node scripts/test-all.mjs",
     "typecheck": "yarn workspaces run typecheck"
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "resolutions": {
+    "@vitejs/plugin-react": "5.2.0"
   }
 }
