@@ -1,9 +1,6 @@
-/**
- * ESPN content script. Runs at document_start on every espn.com page.
- *
- * Shell only for now: it marks the page so you can confirm it ran
- * (in DevTools, <html data-stopspoiling="loaded">). Blurring comes later.
- */
+import { startScoreboard } from '@/lib/scoreboard';
+import './scoreboard.css';
+
 export const LOADED_ATTRIBUTE = 'data-stopspoiling';
 
 export function markPageLoaded(doc: Document = document): void {
@@ -11,10 +8,12 @@ export function markPageLoaded(doc: Document = document): void {
 }
 
 export default defineContentScript({
-  matches: ['*://*.espn.com/*'],
+  matches: ['*://*.espn.com/nba/scoreboard*'],
   runAt: 'document_start',
+  cssInjectionMode: 'manifest',
 
   main() {
     markPageLoaded();
+    startScoreboard(document, 'espn');
   },
 });

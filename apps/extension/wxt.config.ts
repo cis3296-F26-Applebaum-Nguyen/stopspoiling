@@ -5,7 +5,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
     name: 'StopSpoiling',
-    description: "Blurs NBA scores on ESPN until you've watched the game.",
+    description: 'Save NBA games for later and hide their scores on the ESPN scoreboard.',
     // Keep permissions minimal. #27 adds "alarms" and the schedule host.
     permissions: ['storage'],
   },

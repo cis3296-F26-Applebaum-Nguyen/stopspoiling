@@ -58,11 +58,14 @@ uploads the built extension as an artifact named `extension-chrome-mv3`.
 3. Click **Load unpacked** and choose `apps/extension/.output/chrome-mv3`.
 4. Open https://www.espn.com/nba/scoreboard.
 
-To check that it works:
+### Run the saved-games demo
 
-- Click the StopSpoiling icon (pin it from the puzzle-piece menu). The popup should say **Extension loaded**.
-- On the ESPN page, open DevTools. The `<html>` element should have `data-stopspoiling="loaded"`.
-- On `chrome://extensions`, click **service worker** on the StopSpoiling card to see the background worker's console.
+1. Open the StopSpoiling popup and click **Try with sample games**.
+2. Click **Save for later** under the 76ers–Celtics game. Its score should disappear. The Knicks–Bulls score stays visible.
+3. Reopen the popup. The saved game should be in the list. Reload the sample scoreboard and check that its score stays covered.
+4. Click **Watched** in the popup or **Mark watched · reveal score** on the sample scoreboard. The score should return and the game should leave the list.
+
+Try the same flow on the ESPN NBA scoreboard. For actual spoiler protection, save a matchup before its score is up. This preview covers score cells, quarter scores, and related details for saved games on the scoreboard, including matching cards in its header. ESPN articles, other pages, and video can still show results. The sample scoreboard uses fictional scores and a separate set of saved games, and is available without opening ESPN.
 
 ### After a code change
 

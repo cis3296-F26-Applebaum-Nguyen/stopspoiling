@@ -1,0 +1,63 @@
+/* Cover result cells while saved games load, then only cover the selected games. */
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
+  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
+) :is(
+  .ScoreCell__Score,
+  .ScoreboardScoreCell_Linescores,
+  .ScoreboardScoreCell__RecordContainer,
+  .ScoreboardScoreCell__WinnerIcon,
+  .Scoreboard__Column--2,
+  .Scoreboard__Column--3,
+  .Scoreboard__Callouts
+),
+html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) .HeaderScoreboard .ScoreCell,
+html[data-stopspoiling-scoreboard] .HeaderScoreboard .ScoreCell[data-stopspoiling-protected] {
+  visibility: hidden !important;
+}
+
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
+  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
+) .ScoreboardScoreCell__Item {
+  opacity: 1 !important;
+}
+
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
+  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
+) .ScoreboardScoreCell__Item::after {
+  visibility: hidden !important;
+}
+
+.stopspoiling-game-controls {
+  padding: 0 16px 12px;
+}
+
+.stopspoiling-game-controls button {
+  appearance: none;
+  background: #fff !important;
+  border: 1px solid #a7aebd !important;
+  border-radius: 6px;
+  color: #252a33 !important;
+  cursor: pointer;
+  font: 600 13px/1.25 system-ui, sans-serif;
+  padding: 7px 11px;
+}
+
+[data-stopspoiling-protected] .stopspoiling-game-controls button {
+  background: #193e36 !important;
+  border-color: #193e36 !important;
+  color: #fff !important;
+}
+
+.stopspoiling-game-controls button:disabled {
+  cursor: wait;
+}
+
+#stopspoiling-storage-error {
+  background: #fff0cc;
+  color: #482908;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  padding: 10px 16px;
+}

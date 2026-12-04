@@ -1,0 +1,45 @@
+:root {
+  color: #172923;
+  background: #f6f7f3;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body { margin: 0; }
+main { max-width: 820px; margin: 0 auto; padding: clamp(32px, 8vw, 90px) 24px; }
+.brand { color: #285f4a; font-size: 14px; font-weight: 700; }
+h1 { font-size: clamp(36px, 7vw, 64px); letter-spacing: -0.055em; margin: 6px 0 12px; }
+.instructions { max-width: 53ch; color: #465b50; line-height: 1.6; margin: 0 0 32px; }
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 14px;
+}
+
+.Scoreboard { background: #fff; border: 1px solid #d8e3d8; border-radius: 14px; }
+.Scoreboard:target { outline: 3px solid #4b8469; outline-offset: 3px; }
+.Scoreboard[data-stopspoiling-protected] { border-color: #6d947e; }
+.state { padding: 0 16px; margin: 15px 0 7px; font-size: 12px; color: #536c5e; font-weight: 700; }
+
+.ScoreboardScoreCell__Item {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 9px;
+}
+
+.team-code {
+  color: #2b5948;
+  background: #edf3ec;
+  border-radius: 5px;
+  padding: 5px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.ScoreCell__TeamName { font-size: 16px; font-weight: 650; }
+.ScoreCell__Score { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.stopspoiling-game-controls { padding-top: 12px; }
+.footnote { color: #526359; font-size: 13px; line-height: 1.5; margin: 19px 0 0; }

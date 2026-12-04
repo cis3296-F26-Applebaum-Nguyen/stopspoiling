@@ -1,29 +1,74 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #172923;
+  background: #f6f7f3;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
+  width: 350px;
 }
 
-.popup {
+.popup-header, .popup-footer, .game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.popup-header {
+  background: #163b32;
+  color: #fff;
   padding: 16px;
 }
 
-.popup h1 {
-  margin: 0;
-  font-size: 18px;
+h1, h2, p { margin: 0; }
+h1 { font-size: 18px; letter-spacing: -0.04em; }
+h2 { font-size: 14px; }
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
-.sites {
-  margin: 4px 0 16px;
-  font-size: 12px;
-  opacity: 0.7;
+.popup-header a, .popup-footer a { font-size: 12px; }
+.queue { padding: 16px; }
+.hint, .error { margin-top: 8px; font-size: 13px; line-height: 1.45; }
+.hint { color: #42574d; }
+.error { color: #8b2c27; }
+
+.games {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 10px 0 0;
+  max-height: 310px;
+  overflow-y: auto;
+  padding: 1px;
 }
 
-.status {
-  margin: 0;
-  font-weight: 600;
+.game {
+  background: #fff;
+  border: 1px solid #dce5db;
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+.game a { display: grid; gap: 3px; font-size: 13px; }
+.game span, .status { color: #58685f; font-size: 11px; }
+
+.game button {
+  background: #e4efe5;
+  border: 1px solid #b2c7b6;
+  border-radius: 5px;
+  color: #183d30;
+  cursor: pointer;
+  font: 600 12px system-ui, sans-serif;
+  padding: 6px 8px;
+}
+
+.popup-footer {
+  border-top: 1px solid #dce5db;
+  padding: 11px 16px;
 }
