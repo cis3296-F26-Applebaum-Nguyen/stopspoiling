@@ -3,28 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>StopSpoiling · Sample scoreboard</title>
+    <title>StopSpoiling · Game night replay</title>
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
+    <header class="masthead">
+      <div class="page-width">
+        <span class="brand-stripe" aria-hidden="true"></span>
+        <strong>StopSpoiling</strong>
+        <button type="button" id="replay-fullscreen" class="fullscreen">Full screen</button>
+      </div>
+    </header>
     <main>
-      <p class="brand">StopSpoiling</p>
-      <h1>Sample scoreboard</h1>
-      <p class="instructions">Save one game for later and check that the other score stays visible. Reload to see your choice stick, then mark the game watched to reveal its result.</p>
+      <div class="intro">
+        <span class="sample-label">NBA · Offline practice</span>
+        <h1>Game night replay</h1>
+        <p>Save a game before tip-off. Keep its score covered while the scoreboard updates.</p>
+      </div>
 
-      <div class="scoreboard">
-        <section class="Scoreboard" id="900000001" aria-label="76ers at Celtics">
+      <section class="replay-console" aria-labelledby="replay-matchup">
+        <div class="replay-main">
+          <div>
+            <h2 id="replay-matchup">76ers at Celtics</h2>
+            <p id="replay-guide" aria-live="polite">Save the 76ers game before you play the replay.</p>
+          </div>
+          <div class="replay-actions">
+            <button type="button" id="replay-play" class="replay-primary">Play replay</button>
+            <button type="button" id="replay-next" class="replay-secondary">Next update</button>
+            <button type="button" id="replay-reset" class="replay-secondary">Reset demo</button>
+          </div>
+        </div>
+        <ol class="replay-timeline" aria-label="Replay progress">
+          <li aria-current="step">Pregame</li>
+          <li>Tip-off</li>
+          <li>Halftime</li>
+          <li>4th quarter</li>
+          <li>Final</li>
+        </ol>
+        <p id="replay-error" role="alert" hidden></p>
+      </section>
+
+      <div class="scoreboard" data-stopspoiling-toolbar-anchor>
+        <section class="Scoreboard replay-card" id="900000001" aria-label="76ers at Celtics">
           <div class="Scoreboard__RowContainer">
-            <p class="state">Final</p>
-            <div class="ScoreboardScoreCell__Item">
-              <span class="team-code" aria-hidden="true">PHI</span>
-              <span class="ScoreCell__TeamName">76ers</span>
-              <span class="ScoreCell__Score">109</span>
-            </div>
-            <div class="ScoreboardScoreCell__Item">
-              <span class="team-code" aria-hidden="true">BOS</span>
-              <span class="ScoreCell__TeamName">Celtics</span>
-              <span class="ScoreCell__Score">103</span>
+            <div class="ScoreboardScoreCell--pre" id="replay-score">
+              <p class="state" id="replay-period">Scheduled · 7:30 PM</p>
+              <div class="ScoreboardScoreCell__Item">
+                <span class="team-code team-phi" aria-hidden="true">PHI</span>
+                <span class="ScoreCell__TeamName">76ers</span>
+                <span class="ScoreCell__Score"></span>
+              </div>
+              <div class="ScoreboardScoreCell__Item">
+                <span class="team-code team-bos" aria-hidden="true">BOS</span>
+                <span class="ScoreCell__TeamName">Celtics</span>
+                <span class="ScoreCell__Score"></span>
+              </div>
             </div>
           </div>
         </section>
@@ -33,19 +66,35 @@
           <div class="Scoreboard__RowContainer">
             <p class="state">Final</p>
             <div class="ScoreboardScoreCell__Item">
-              <span class="team-code" aria-hidden="true">NYK</span>
+              <span class="team-code team-nyk" aria-hidden="true">NYK</span>
               <span class="ScoreCell__TeamName">Knicks</span>
               <span class="ScoreCell__Score">115</span>
             </div>
             <div class="ScoreboardScoreCell__Item">
-              <span class="team-code" aria-hidden="true">CHI</span>
+              <span class="team-code team-chi" aria-hidden="true">CHI</span>
               <span class="ScoreCell__TeamName">Bulls</span>
               <span class="ScoreCell__Score">108</span>
             </div>
           </div>
         </section>
+
+        <section class="Scoreboard" id="900000003" aria-label="76ers at Raptors">
+          <div class="Scoreboard__RowContainer">
+            <div class="ScoreboardScoreCell--pre">
+              <p class="state upcoming">Tomorrow</p>
+              <div class="ScoreboardScoreCell__Item">
+                <span class="team-code team-phi" aria-hidden="true">PHI</span>
+                <span class="ScoreCell__TeamName">76ers</span>
+              </div>
+              <div class="ScoreboardScoreCell__Item">
+                <span class="team-code team-tor" aria-hidden="true">TOR</span>
+                <span class="ScoreCell__TeamName">Raptors</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-      <p class="footnote">These are fictional results. Your sample picks are saved separately from games you save on ESPN.</p>
+      <p class="footnote">Fictional results. Practice saves and reveals are stored separately from ESPN games.</p>
     </main>
   </body>
 </html>

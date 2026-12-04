@@ -60,18 +60,22 @@ uploads the built extension as an artifact named `extension-chrome-mv3`.
 
 ### Run the saved-games demo
 
-1. Open the StopSpoiling popup and click **Try with sample games**.
-2. Click **Save for later** under the 76ers–Celtics game. Its score should disappear. The Knicks–Bulls score stays visible.
-3. Reopen the popup. The saved game should be in the list. Reload the sample scoreboard and check that its score stays covered.
-4. Click **Watched** in the popup or **Mark watched · reveal score** on the sample scoreboard. The score should return and the game should leave the list.
+1. Open the StopSpoiling popup and click **Try a practice game**. Click **Reset demo** before presenting. The replay uses fictional games and runs offline.
+2. Save **76ers at Celtics** before tip-off. Click **Reveal score** on **Knicks at Bulls** to show what you can still read.
+3. Click **Play replay**. The 76ers game moves from tip-off to halftime to final while both of its scores stay covered. Use **Next update** to advance at your own pace.
+4. Open the popup to show the saved matchup, then click **Watched** to uncover its final. You can also use **Mark watched** on the card. **Reset demo** takes the replay back to pregame and clears sample choices.
 
-Try the same flow on the ESPN NBA scoreboard. For actual spoiler protection, save a matchup before its score is up. This preview covers score cells, quarter scores, and related details for saved games on the scoreboard, including matching cards in its header. ESPN articles, other pages, and video can still show results. The sample scoreboard uses fictional scores and a separate set of saved games, and is available without opening ESPN.
+Optional for the presentation. Click **Full screen** for the replay, then press **Esc** when you want to open the toolbar popup.
+
+For everyday use, open the ESPN NBA scoreboard from the popup and follow the teams you care about. Turn **Hide all unviewed scores** off to read unrelated games while followed teams and saved games stay covered. Open the popup on the ESPN scoreboard to see that page’s matchups for your followed teams. The sample scoreboard uses fictional scores and has separate saved games, reveals, and mode settings. ESPN articles, other pages, and video can still show results.
 
 ### After a code change
 
 Run `yarn build` again, then click the reload (circular arrow) button on the
-extension's card in `chrome://extensions`. If you changed the content script, also
-refresh the ESPN tab. `yarn dev` does this for you in its own Chrome window.
+extension's card in `chrome://extensions`. An ESPN tab that is already open needs
+its own refresh. If the popup says **No ESPN scoreboard connected**, click **Reload
+this tab** while the ESPN scoreboard is active. Wait for **Scoreboard connected**
+before relying on hidden scores. `yarn dev` handles reloading in its own Chrome window.
 
 ## Settings and API keys
 

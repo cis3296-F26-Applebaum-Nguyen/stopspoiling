@@ -1,4 +1,4 @@
-/* Cover result cells while saved games load, then only cover the selected games. */
+/* On startup, assume scores are hidden until saved choices can be read. */
 :is(
   html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
   html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
@@ -11,53 +11,153 @@
   .Scoreboard__Column--3,
   .Scoreboard__Callouts
 ),
-html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) .HeaderScoreboard .ScoreCell,
 html[data-stopspoiling-scoreboard] .HeaderScoreboard .ScoreCell[data-stopspoiling-protected] {
   visibility: hidden !important;
 }
 
 :is(
-  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
-  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
-) .ScoreboardScoreCell__Item {
-  opacity: 1 !important;
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]),
+  html[data-stopspoiling-scoreboard][data-stopspoiling-hide-unviewed]
+) .HeaderScoreboardWrapper,
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]),
+  html[data-stopspoiling-scoreboard][data-stopspoiling-hide-aside]
+) .PageLayout__RightAside {
+  display: none !important;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreCell__Score {
+  position: relative;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreCell__Score::after {
+  content: '—';
+  position: absolute;
+  inset: 0 0 0 auto;
+  visibility: visible;
+  color: #66666f;
 }
 
 :is(
   html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
   html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
-) .ScoreboardScoreCell__Item::after {
+) :is(.ScoreboardScoreCell__Item, .ScoreCell__TeamName) {
+  opacity: 1 !important;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreboardScoreCell__Item::after {
   visibility: hidden !important;
 }
 
-.stopspoiling-game-controls {
-  padding: 0 16px 12px;
+html:not([data-stopspoiling-scoreboard]) :is(.stopspoiling-scoreboard-toolbar, .stopspoiling-game-controls) {
+  display: none !important;
 }
 
-.stopspoiling-game-controls button {
+.stopspoiling-scoreboard-toolbar,
+.stopspoiling-game-controls,
+.stopspoiling-game-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+
+.stopspoiling-scoreboard-toolbar {
+  background: #222227;
+  border: 0;
+  border-left: 4px solid #eb293b;
+  border-radius: 8px;
+  color: #fff;
+  font: 14px/1.4 system-ui, sans-serif;
+  margin: 0 0 12px;
+  padding: 11px 14px;
+}
+
+.stopspoiling-scoreboard-toolbar p {
+  color: #d2d2da;
+  font-size: 12px;
+  margin: 2px 0 0;
+}
+
+.stopspoiling-game-controls {
+  font: 13px/1.4 system-ui, sans-serif;
+  padding: 0 16px 13px;
+}
+
+.stopspoiling-game-state {
+  color: #626270;
+  font-weight: 650;
+}
+
+[data-stopspoiling-saved] .stopspoiling-game-state { color: #b4142b; }
+.theme-dark .stopspoiling-game-state { color: #cacad5; }
+.theme-dark [data-stopspoiling-saved] .stopspoiling-game-state { color: #ff8493; }
+
+.stopspoiling-game-actions { justify-content: flex-start; gap: 6px; }
+
+.stopspoiling-game-actions button {
   appearance: none;
   background: #fff !important;
-  border: 1px solid #a7aebd !important;
+  border: 1px solid #c8c8d0 !important;
   border-radius: 6px;
-  color: #252a33 !important;
+  color: #25252c !important;
   cursor: pointer;
-  font: 600 13px/1.25 system-ui, sans-serif;
-  padding: 7px 11px;
+  font: 650 12px/1.25 system-ui, sans-serif;
+  min-height: 32px;
+  padding: 6px 10px;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-[data-stopspoiling-protected] .stopspoiling-game-controls button {
-  background: #193e36 !important;
-  border-color: #193e36 !important;
+.stopspoiling-game-actions button:hover { background: #f0f0f3 !important; }
+.stopspoiling-game-actions button[hidden] { display: none !important; }
+
+.stopspoiling-game-actions button[data-stopspoiling-action='reveal'] {
+  background: #24242a !important;
+  border-color: #24242a !important;
   color: #fff !important;
 }
 
-.stopspoiling-game-controls button:disabled {
-  cursor: wait;
+.stopspoiling-game-actions button[data-stopspoiling-action='reveal']:hover { background: #3c3c46 !important; }
+
+.stopspoiling-scoreboard-toolbar button[role='switch'] {
+  appearance: none;
+  background: #6a6a78 !important;
+  border: 0 !important;
+  border-radius: 100px;
+  cursor: pointer;
+  height: 26px;
+  position: relative;
+  transition: background-color 160ms ease;
+  width: 46px;
 }
+
+.stopspoiling-scoreboard-toolbar button[aria-checked='true'] { background: #e8253b !important; }
+
+.stopspoiling-scoreboard-toolbar button[role='switch']::before {
+  background: #fff;
+  border-radius: 50%;
+  content: '';
+  height: 18px;
+  left: 4px;
+  position: absolute;
+  top: 4px;
+  transition: transform 160ms ease;
+  width: 18px;
+}
+
+.stopspoiling-scoreboard-toolbar button[aria-checked='true']::before { transform: translateX(20px); }
+:is(.stopspoiling-scoreboard-toolbar, .stopspoiling-game-actions) button:focus-visible { outline: 2px solid #ed3450; outline-offset: 3px; }
+:is(.stopspoiling-scoreboard-toolbar, .stopspoiling-game-actions) button:disabled { cursor: wait; }
 
 #stopspoiling-storage-error {
   background: #fff0cc;
   color: #482908;
   font: 600 14px/1.4 system-ui, sans-serif;
   padding: 10px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.stopspoiling-scoreboard-toolbar, .stopspoiling-game-actions) button,
+  .stopspoiling-scoreboard-toolbar button::before { transition: none; }
 }

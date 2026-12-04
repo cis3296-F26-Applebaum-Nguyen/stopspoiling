@@ -9,6 +9,7 @@
     "build": "yarn workspace @stopspoiling/extension build",
     "zip": "yarn workspace @stopspoiling/extension zip",
     "test": "node scripts/test-all.mjs",
+    "check:extension": "node scripts/check-extension.mjs",
     "typecheck": "yarn workspaces run typecheck"
   },
   "devDependencies": {
