@@ -4,6 +4,7 @@ import { gameLabel } from '@/lib/protection';
 import type { ScheduleGame } from '@/lib/schedule-types';
 import { teamName } from '@/lib/teams';
 import { scoreboardHref, type ScoreboardGame } from '@/lib/saved-games';
+import { Button } from './ui/Button';
 
 interface Props {
   teamId: string;
@@ -24,14 +25,15 @@ export default function TeamCard({ teamId, games, currentGames, connected, watch
     <li className="team-card">
       <div className="team-card-header">
         <h2>{name}</h2>
-        <button
+        <Button
           type="button"
-          className="link-button"
+          variant="ghost"
+          size="compact"
           onClick={() => onRemove(teamId)}
           aria-label={`Remove ${name}`}
         >
           Remove
-        </button>
+        </Button>
       </div>
 
       {previous === null && next === null ? (

@@ -1,0 +1,8 @@
+/* Inline the packaged WOFF2 in the injected CSS so ESPN needs no extension resource access. */
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('../../assets/ui/geist-sans.woff2?inline') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-stopspoiling-scoreboard>
+<html lang="en" class="stopspoiling-ui" data-stopspoiling-scoreboard>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,9 +9,8 @@
   <body>
     <header class="masthead">
       <div class="page-width">
-        <span class="brand-stripe" aria-hidden="true"></span>
-        <strong>StopSpoiling</strong>
-        <button type="button" id="replay-fullscreen" class="fullscreen">Full screen</button>
+        <strong class="ss-wordmark">Stop<span>Spoiling</span></strong>
+        <button type="button" id="replay-fullscreen" class="ss-button fullscreen">Full screen</button>
       </div>
     </header>
     <main>
@@ -28,9 +27,9 @@
             <p id="replay-guide" aria-live="polite">Save the 76ers game before you play the replay.</p>
           </div>
           <div class="replay-actions">
-            <button type="button" id="replay-play" class="replay-primary">Play replay</button>
-            <button type="button" id="replay-next" class="replay-secondary">Next update</button>
-            <button type="button" id="replay-reset" class="replay-secondary">Reset demo</button>
+            <button type="button" id="replay-play" class="ss-button ss-button--primary">Play replay</button>
+            <button type="button" id="replay-next" class="ss-button">Next update</button>
+            <button type="button" id="replay-reset" class="ss-button ss-button--ghost">Reset demo</button>
           </div>
         </div>
         <ol class="replay-timeline" aria-label="Replay progress">

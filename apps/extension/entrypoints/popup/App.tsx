@@ -4,6 +4,7 @@ import type { SavedGame, WatchList } from '@/lib/saved-games';
 import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/storage';
 import TeamCard from './TeamCard';
 import TeamPicker from './TeamPicker';
+import { Button, buttonVariants } from './ui/Button';
 import { usePopupData } from './use-popup-data';
 import { useScoreboardTab } from './use-scoreboard-tab';
 
@@ -59,29 +60,28 @@ export default function App() {
   return (
     <main className="popup">
       <header className="masthead">
-        <span className="brand-stripe" aria-hidden="true" />
-        <div>
-          <h1>StopSpoiling</h1>
-          <p>{inPractice ? 'Practice scoreboard' : 'ESPN NBA scoreboard'}</p>
-        </div>
+        <h1 className="ss-wordmark">Stop<span>Spoiling</span></h1>
+        <p>{inPractice ? 'Practice scoreboard' : 'ESPN NBA scoreboard'}</p>
       </header>
 
-      {!inPractice && <div className="mode">
-        <div>
-          <label htmlFor="hide-scores">Hide all unviewed scores</label>
-          <p>Applies when the ESPN scoreboard is connected.</p>
+      <div className="protection-card">
+        {!inPractice && <div className="mode">
+          <div>
+            <label htmlFor="hide-scores">Hide all unviewed scores</label>
+            <p>Applies when the ESPN scoreboard is connected.</p>
+          </div>
+          <button id="hide-scores" className="ss-switch" type="button" role="switch" aria-checked={hideScores}
+            aria-label="Hide all unviewed scores" disabled={!list || modePending} onClick={() => void toggleMode()} />
+        </div>}
+        <div className="connection" data-state={scoreboard.status}>
+          <div role="status">
+            <strong>{CONNECTION_STATUS[scoreboard.status]}</strong>
+            {scoreboard.status === 'disconnected' && <p>On ESPN? Reload this tab to activate protection.</p>}
+            {scoreboard.status === 'storage-error' && <p>Reload the scoreboard to try again.</p>}
+          </div>
+          {canReload && (scoreboard.status === 'disconnected' || scoreboard.status === 'storage-error')
+            && <Button size="compact" type="button" onClick={() => void update(reloadTab)}>Reload this tab</Button>}
         </div>
-        <button id="hide-scores" className="switch" type="button" role="switch" aria-checked={hideScores}
-          aria-label="Hide all unviewed scores" disabled={!list || modePending} onClick={() => void toggleMode()} />
-      </div>}
-      <div className="connection" data-state={scoreboard.status}>
-        <div role="status">
-          <strong>{CONNECTION_STATUS[scoreboard.status]}</strong>
-          {scoreboard.status === 'disconnected' && <p>On ESPN? Reload this tab to activate protection.</p>}
-          {scoreboard.status === 'storage-error' && <p>Reload the scoreboard to try again.</p>}
-        </div>
-        {canReload && (scoreboard.status === 'disconnected' || scoreboard.status === 'storage-error')
-          && <button className="small-button" type="button" onClick={() => void update(reloadTab)}>Reload this tab</button>}
       </div>
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -109,7 +109,7 @@ export default function App() {
           <div className="section-heading"><h2 id="queue-title">Saved for later</h2>
             {saved.length > 0 && <span>{saved.length}</span>}
           </div>
-          {tabKnown && list && saved.length === 0 && <p className="empty">Save a matchup on the scoreboard to keep it here until you watch.</p>}
+          {tabKnown && list && saved.length === 0 && <p className="empty saved-empty">Save a matchup on the scoreboard to keep it here until you watch.</p>}
           {saved.length > 0 && (
             <ul className="saved-list">
               {saved.map((game: SavedGame) => (
@@ -118,8 +118,8 @@ export default function App() {
                     <strong>{game.away} at {game.home}</strong>
                     <span>{inPractice ? 'Practice game' : dateLabel(game.date)} · Score hidden</span>
                   </a>
-                  <button type="button" className="small-button" onClick={() => void update(() => revealGame(game))}
-                    aria-label={`Mark ${game.away} at ${game.home} watched`}>Watched</button>
+                  <Button type="button" size="compact" onClick={() => void update(() => revealGame(game))}
+                    aria-label={`Mark ${game.away} at ${game.home} watched`}>Watched</Button>
                 </li>
               ))}
             </ul>
@@ -128,8 +128,13 @@ export default function App() {
       </div>
 
       <footer>
-        <a className="primary-link" href={SCOREBOARD} target="_blank" rel="noreferrer">Open ESPN scoreboard <span aria-hidden="true">↗</span></a>
-        {!inPractice && <a className="sample-link" href={browser.runtime.getURL('/demo.html')} target="_blank" rel="noreferrer">Try a practice game</a>}
+        <a className={buttonVariants({ variant: 'primary' })} href={SCOREBOARD} target="_blank" rel="noreferrer">
+          Open ESPN scoreboard
+          <svg className="ss-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <use href="/icons.svg#arrow-up-right" />
+          </svg>
+        </a>
+        {!inPractice && <a className={buttonVariants({ variant: 'ghost', size: 'compact', className: 'sample-link' })} href={browser.runtime.getURL('/demo.html')} target="_blank" rel="noreferrer">Try a practice game</a>}
       </footer>
     </main>
   );

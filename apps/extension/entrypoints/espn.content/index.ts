@@ -1,5 +1,6 @@
 import { startScoreboard } from '@/lib/scoreboard';
 import './scoreboard.css';
+import './font.css';
 
 export const LOADED_ATTRIBUTE = 'data-stopspoiling';
 
