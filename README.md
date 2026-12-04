@@ -52,7 +52,7 @@ StopSpoiling has two main parts.
 
 **Planned testing:** Vitest for unit tests, and GitHub Actions to run the tests on each pull request.
 
-See the [System Architecture page](documentation/docs/requirements/system-block-diagram.md) for the full design.
+See the [System Architecture page](https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/docs/requirements/system-block-diagram) for the full design.
 
 ## Background
 
@@ -77,5 +77,6 @@ Privacy claims require care: SpoilerProtection’s listing mentions anonymous an
 - [Samuel Kritz](https://github.com/samuel-kritz)
 - [Caleb Chung](https://github.com/Mythicalhoppa)
 - [Daniel Bicalho](https://github.com/dbicalho1)
-- [Davit Sagrishvili](https://github.com/davethebuilder36)
+- [Davit Sagrishvili](https://github.com/davetehbuilder36)
 - [Elison Koltraka](https://github.com/elisonkk)
+- [Silas Carvalho](https://github.com/silas-c)
