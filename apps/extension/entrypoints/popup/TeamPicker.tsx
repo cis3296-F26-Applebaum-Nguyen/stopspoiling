@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { NBA_TEAMS } from '@/lib/teams';
+import { Button } from './ui/Button';
+import { NativeSelect } from './ui/NativeSelect';
 
 interface Props {
   favoriteTeamIds: readonly string[];
@@ -22,7 +24,7 @@ export default function TeamPicker({ favoriteTeamIds, onAdd }: Props) {
     <form className="team-picker" onSubmit={handleSubmit}>
       <label htmlFor="team-select">Add a team</label>
       <div className="team-picker-row">
-        <select
+        <NativeSelect
           id="team-select"
           value={selected}
           onChange={(event) => setSelected(event.target.value)}
@@ -33,10 +35,10 @@ export default function TeamPicker({ favoriteTeamIds, onAdd }: Props) {
               {team.name}
             </option>
           ))}
-        </select>
-        <button type="submit" disabled={!selected}>
+        </NativeSelect>
+        <Button type="submit" disabled={!selected}>
           Add
-        </button>
+        </Button>
       </div>
     </form>
   );

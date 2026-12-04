@@ -20,16 +20,25 @@ export const scheduleItem = storage.defineItem<unknown>('local:schedule', {
   fallback: null,
 });
 
-export async function addFavoriteTeam(teamId: string): Promise<void> {
-  const current = await favoriteTeamIdsItem.getValue();
-  if (!current.includes(teamId)) {
-    await favoriteTeamIdsItem.setValue([...current, teamId]);
-  }
+let favoriteUpdate = Promise.resolve();
+
+async function updateFavorites(update: (current: string[]) => string[]): Promise<void> {
+  const write = async () => {
+    const current = await favoriteTeamIdsItem.getValue();
+    await favoriteTeamIdsItem.setValue(update(current));
+  };
+  if (navigator.locks) return await navigator.locks.request('stopspoiling:favorites', write);
+  const next = favoriteUpdate.then(write);
+  favoriteUpdate = next.catch(() => {});
+  return next;
 }
 
-export async function removeFavoriteTeam(teamId: string): Promise<void> {
-  const current = await favoriteTeamIdsItem.getValue();
-  await favoriteTeamIdsItem.setValue(current.filter((id) => id !== teamId));
+export function addFavoriteTeam(teamId: string): Promise<void> {
+  return updateFavorites((current) => current.includes(teamId) ? current : [...current, teamId]);
+}
+
+export function removeFavoriteTeam(teamId: string): Promise<void> {
+  return updateFavorites((current) => current.filter((id) => id !== teamId));
 }
 
 /** Returns the cached schedule, or null if none is saved or it looks wrong. */

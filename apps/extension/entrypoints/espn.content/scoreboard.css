@@ -1,0 +1,118 @@
+@import '../../assets/ui/tokens.css';
+@import '../../assets/ui/controls.css';
+
+/* On startup, assume scores are hidden until saved choices can be read. */
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
+  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
+) :is(
+  .ScoreCell__Score,
+  .ScoreboardScoreCell_Linescores,
+  .ScoreboardScoreCell__RecordContainer,
+  .ScoreboardScoreCell__WinnerIcon,
+  .Scoreboard__Column--2,
+  .Scoreboard__Column--3,
+  .Scoreboard__Callouts
+),
+html[data-stopspoiling-scoreboard] .HeaderScoreboard .ScoreCell[data-stopspoiling-protected] {
+  visibility: hidden !important;
+}
+
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]),
+  html[data-stopspoiling-scoreboard][data-stopspoiling-hide-unviewed]
+) .HeaderScoreboardWrapper,
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]),
+  html[data-stopspoiling-scoreboard][data-stopspoiling-hide-aside]
+) .PageLayout__RightAside {
+  display: none !important;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreCell__Score {
+  position: relative;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreCell__Score::after {
+  content: '—';
+  position: absolute;
+  inset: 0 0 0 auto;
+  visibility: visible;
+  color: var(--ss-muted);
+  font-family: var(--ss-font);
+  font-synthesis: none;
+}
+
+:is(
+  html[data-stopspoiling-scoreboard]:not([data-stopspoiling-ready]) section.Scoreboard,
+  html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected]
+) :is(.ScoreboardScoreCell__Item, .ScoreCell__TeamName) {
+  opacity: 1 !important;
+}
+
+html[data-stopspoiling-scoreboard] section.Scoreboard[data-stopspoiling-protected] .ScoreboardScoreCell__Item::after {
+  visibility: hidden !important;
+}
+
+html:not([data-stopspoiling-scoreboard]) :is(.stopspoiling-scoreboard-toolbar, .stopspoiling-game-controls) {
+  display: none !important;
+}
+
+.stopspoiling-game-controls,
+.stopspoiling-game-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-space-2);
+}
+
+.stopspoiling-scoreboard-toolbar, .stopspoiling-game-controls, #stopspoiling-storage-error {
+  font-synthesis: none;
+}
+
+.stopspoiling-scoreboard-toolbar {
+  align-items: center;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-panel);
+  color: var(--ss-ink);
+  display: grid;
+  font: var(--ss-text-body)/var(--ss-line) var(--ss-font);
+  gap: var(--ss-space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block-end: var(--ss-space-3);
+  padding: 10px var(--ss-space-4);
+}
+
+.stopspoiling-scoreboard-toolbar strong { font-size: var(--ss-text-label); font-weight: 500; }
+
+.stopspoiling-scoreboard-toolbar p {
+  color: var(--ss-secondary);
+  font-size: var(--ss-text-meta);
+  margin: 0;
+}
+
+.stopspoiling-game-controls {
+  font: var(--ss-text-meta)/var(--ss-line) var(--ss-font);
+  gap: var(--ss-space-2) var(--ss-space-3);
+  padding: 0 var(--ss-space-4) var(--ss-space-3);
+}
+
+.stopspoiling-game-state {
+  color: var(--ss-secondary);
+  font-weight: 500;
+}
+
+[data-stopspoiling-saved] .stopspoiling-game-state { color: var(--ss-accent-ink); }
+
+:root[data-stopspoiling-scoreboard] .stopspoiling-game-actions button {
+  --ss-control-height: 34px;
+  padding-inline: var(--ss-space-2);
+}
+
+#stopspoiling-storage-error {
+  background: var(--ss-error-soft);
+  color: var(--ss-error);
+  font: 500 var(--ss-text-body)/var(--ss-line) var(--ss-font);
+  padding: var(--ss-space-3) var(--ss-space-4);
+}

@@ -19,9 +19,21 @@ export interface Schedule {
   games: ScheduleGame[];
 }
 
-/** Light check that stored data looks like a schedule. #26 adds the full validator. */
+/** Guard popup rendering against an incomplete or outdated cache. */
 export function isSchedule(value: unknown): value is Schedule {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Partial<Schedule>;
-  return v.schemaVersion === 1 && Array.isArray(v.games);
+  return v.schemaVersion === 1 && v.league === 'NBA' && typeof v.generatedAt === 'string'
+    && Number.isFinite(Date.parse(v.generatedAt)) && Array.isArray(v.games) && v.games.every(isGame);
+}
+
+function isGame(value: unknown): value is ScheduleGame {
+  if (typeof value !== 'object' || value === null) return false;
+  const game = value as Partial<ScheduleGame>;
+  return typeof game.id === 'string' && game.id.length > 0 && game.league === 'NBA'
+    && typeof game.homeTeamId === 'string' && typeof game.awayTeamId === 'string'
+    && (game.status === 'scheduled' || game.status === 'postponed' || game.status === 'canceled')
+    && (game.startTimeUtc === null
+      ? game.status !== 'scheduled'
+      : typeof game.startTimeUtc === 'string' && Number.isFinite(Date.parse(game.startTimeUtc)));
 }

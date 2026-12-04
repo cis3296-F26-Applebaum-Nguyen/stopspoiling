@@ -3,17 +3,21 @@ import { getPrevNextGame, homeOrAway, opponentId } from '@/lib/prev-next';
 import { gameLabel } from '@/lib/protection';
 import type { ScheduleGame } from '@/lib/schedule-types';
 import { teamName } from '@/lib/teams';
+import { scoreboardHref, type ScoreboardGame } from '@/lib/saved-games';
+import { Button } from './ui/Button';
 
 interface Props {
   teamId: string;
   games: readonly ScheduleGame[];
+  currentGames: readonly ScoreboardGame[];
+  connected: boolean;
   watchedGameIds: readonly string[];
   now: Date;
   onRemove: (teamId: string) => void;
 }
 
 /** One favorite team: its previous and next game. Never shows a score or result. */
-export default function TeamCard({ teamId, games, watchedGameIds, now, onRemove }: Props) {
+export default function TeamCard({ teamId, games, currentGames, connected, watchedGameIds, now, onRemove }: Props) {
   const { previous, next } = getPrevNextGame(games, teamId, now);
   const name = teamName(teamId);
 
@@ -21,18 +25,28 @@ export default function TeamCard({ teamId, games, watchedGameIds, now, onRemove 
     <li className="team-card">
       <div className="team-card-header">
         <h2>{name}</h2>
-        <button
+        <Button
           type="button"
-          className="link-button"
+          variant="ghost"
+          size="compact"
           onClick={() => onRemove(teamId)}
           aria-label={`Remove ${name}`}
         >
           Remove
-        </button>
+        </Button>
       </div>
 
       {previous === null && next === null ? (
-        <p className="empty">No games for this team in the current schedule.</p>
+        currentGames.length > 0 ? <ul className="scoreboard-games">
+          {currentGames.map((game) => (
+            <li key={game.id}>
+              <span>{game.upcoming ? 'Upcoming' : 'On scoreboard'}</span>
+              <a href={scoreboardHref(game)} target="_blank" rel="noreferrer">{game.away} at {game.home}</a>
+            </li>
+          ))}
+        </ul> : <p className="empty">{connected
+          ? 'No games for this team on the current scoreboard.'
+          : 'Connect to the ESPN scoreboard to see matchups.'}</p>
       ) : (
         <dl className="games">
           <GameRow title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} />
@@ -77,8 +91,6 @@ function GameRow({ title, game, teamId, watchedGameIds, now }: RowProps) {
           {game.status === 'postponed' ? ' (postponed)' : ''}
         </span>
         <span className={`badge badge-${label.toLowerCase().replace(' ', '-')}`}>{label}</span>
-        {/* #31 puts the Watched / Unwatched button here. */}
-        <span className="game-actions" />
       </dd>
     </>
   );

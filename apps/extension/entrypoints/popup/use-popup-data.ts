@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { makeSampleSchedule } from '@/lib/sample-schedule';
 import type { Schedule } from '@/lib/schedule-types';
 import {
   favoriteTeamIdsItem,
@@ -10,10 +9,10 @@ import {
 
 export interface PopupData {
   loading: boolean;
+  loadFailed: boolean;
   favoriteTeamIds: string[];
   watchedGameIds: string[];
   schedule: Schedule | null;
-  usingSample: boolean;
   now: Date;
 }
 
@@ -21,38 +20,45 @@ export interface PopupData {
  * Loads everything the popup needs from Chrome storage and keeps it up to date.
  * The popup never downloads the schedule itself. The background worker does (#27).
  */
-export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
+export function usePopupData(): PopupData {
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [favoriteTeamIds, setFavoriteTeamIds] = useState<string[]>([]);
   const [watchedGameIds, setWatchedGameIds] = useState<string[]>([]);
-  const [cached, setCached] = useState<Schedule | null>(null);
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     let active = true;
+    let revision = 0;
 
     async function load() {
-      const [favorites, watched, schedule] = await Promise.all([
-        favoriteTeamIdsItem.getValue(),
-        watchedGameIdsItem.getValue(),
-        getCachedSchedule(),
-      ]);
-      if (!active) return;
-      setFavoriteTeamIds(favorites);
-      setWatchedGameIds(watched);
-      setCached(schedule);
-      setLoading(false);
+      const current = ++revision;
+      try {
+        const [favorites, watched, schedule] = await Promise.all([
+          favoriteTeamIdsItem.getValue(),
+          watchedGameIdsItem.getValue(),
+          getCachedSchedule(),
+        ]);
+        if (!active || current !== revision) return;
+        setFavoriteTeamIds(Array.isArray(favorites) ? favorites : []);
+        setWatchedGameIds(Array.isArray(watched) ? watched : []);
+        setSchedule(schedule);
+        setLoadFailed(false);
+      } catch {
+        if (active && current === revision) setLoadFailed(true);
+      } finally {
+        if (active && current === revision) setLoading(false);
+      }
     }
-    void load();
 
     // Update the screen when storage changes (here, in another popup, or from the worker).
-    const unwatchFavorites = favoriteTeamIdsItem.watch((value) => setFavoriteTeamIds(value));
-    const unwatchWatched = watchedGameIdsItem.watch((value) => setWatchedGameIds(value));
-    const unwatchSchedule = scheduleItem.watch(() => {
-      void getCachedSchedule().then((schedule) => active && setCached(schedule));
-    });
+    const unwatchFavorites = favoriteTeamIdsItem.watch(() => void load());
+    const unwatchWatched = watchedGameIdsItem.watch(() => void load());
+    const unwatchSchedule = scheduleItem.watch(() => void load());
+    void load();
 
-    // Move "now" forward every minute so labels like "Today" and "Blurred" stay right.
+    // Move "now" forward every minute so labels like "Today" stay accurate.
     const timer = setInterval(() => setNow(new Date()), 60_000);
 
     return () => {
@@ -64,8 +70,5 @@ export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
     };
   }, []);
 
-  const usingSample = cached === null && useSampleWhenEmpty;
-  const schedule = cached ?? (usingSample ? makeSampleSchedule(now) : null);
-
-  return { loading, favoriteTeamIds, watchedGameIds, schedule, usingSample, now };
+  return { loading, loadFailed, favoriteTeamIds, watchedGameIds, schedule, now };
 }

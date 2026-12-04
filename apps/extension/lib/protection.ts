@@ -1,8 +1,8 @@
-import { isGameProtected } from '@stopspoiling/engine';
+import { isInsideProtectionWindow } from '@stopspoiling/engine';
 import type { ScheduleGame } from './schedule-types';
 
 /** What the popup shows next to a game. Never a score. */
-export type GameLabel = 'Upcoming' | 'Blurred' | 'Watched' | 'Not blurred';
+export type GameLabel = 'Upcoming' | 'Recent' | 'Watched' | 'Past';
 
 export function gameLabel(
   game: ScheduleGame,
@@ -16,11 +16,5 @@ export function gameLabel(
   const startMs = Date.parse(game.startTimeUtc);
   if (startMs > now.getTime()) return 'Upcoming';
 
-  // This game is always one of the user's favorite teams' games.
-  const isProtected = isGameProtected(startMs, now.getTime(), {
-    watched: false,
-    hasSelectedTeam: true,
-    windowHours,
-  });
-  return isProtected ? 'Blurred' : 'Not blurred';
+  return isInsideProtectionWindow(startMs, now.getTime(), windowHours) ? 'Recent' : 'Past';
 }

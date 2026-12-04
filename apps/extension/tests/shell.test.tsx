@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import App from '@/entrypoints/popup/App';
 import { LOADED_ATTRIBUTE, markPageLoaded } from '@/entrypoints/espn.content';
@@ -9,27 +9,22 @@ import { LOADED_ATTRIBUTE, markPageLoaded } from '@/entrypoints/espn.content';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  fakeBrowser.reset();
   document.body.innerHTML = '';
   document.documentElement.removeAttribute(LOADED_ATTRIBUTE);
 });
 
 describe('extension shell', () => {
-  it('popup shows the name and a loaded check', () => {
-    // WXT's fake browser doesn't implement getManifest, so stub it.
-    vi.spyOn(fakeBrowser.runtime, 'getManifest').mockReturnValue({
-      manifest_version: 3,
-      name: 'StopSpoiling',
-      version: '0.0.0',
-    });
+  it('popup shows the team picker and hides unviewed scores by default', async () => {
     const container = document.createElement('div');
     document.body.append(container);
     const root = createRoot(container);
 
-    act(() => root.render(<App />));
+    await act(async () => root.render(<App />));
 
     expect(container.querySelector('h1')?.textContent).toBe('StopSpoiling');
-    expect(container.querySelector('[role="status"]')?.textContent).toContain('Extension loaded (v0.0.0)');
+    expect(container.querySelector('[role="switch"]')?.getAttribute('aria-checked')).toBe('true');
+    expect(container.querySelector('select')).not.toBeNull();
 
     act(() => root.unmount());
   });

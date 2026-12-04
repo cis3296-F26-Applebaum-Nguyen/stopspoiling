@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Lucide icons. See licenses/Lucide.txt. -->
+  <symbol id="arrow-up-right" viewBox="0 0 24 24">
+    <path d="M7 7h10v10"/>
+    <path d="M7 17 17 7"/>
+  </symbol>
+  <symbol id="chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+</svg>

@@ -44,17 +44,17 @@ describe('gameLabel', () => {
     status: 'scheduled',
   };
 
-  it('is Blurred inside the 48-hour window', () => {
-    expect(gameLabel(base, now, [])).toBe('Blurred');
+  it('is Recent inside the 48-hour window', () => {
+    expect(gameLabel(base, now, [])).toBe('Recent');
   });
 
   it('is Watched when the game ID is in the watched list', () => {
     expect(gameLabel(base, now, ['g1'])).toBe('Watched');
   });
 
-  it('is Not blurred after the window ends', () => {
+  it('is Past after the window ends', () => {
     const old = { ...base, startTimeUtc: '2026-11-29T00:30:00Z' };
-    expect(gameLabel(old, now, [])).toBe('Not blurred');
+    expect(gameLabel(old, now, [])).toBe('Past');
   });
 
   it('is Upcoming before the game starts', () => {

@@ -1,0 +1,91 @@
+:root.stopspoiling-ui,
+:root[data-stopspoiling-scoreboard] {
+  --ss-font: 'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ss-text-small: 11px;
+  --ss-text-meta: 12px;
+  --ss-text-body: 13px;
+  --ss-text-label: 14px;
+  --ss-text-section: 15px;
+  --ss-text-title: 24px;
+  --ss-line: 1.5;
+  --ss-heading-line: 1.3;
+
+  --ss-space-1: 4px;
+  --ss-space-2: 8px;
+  --ss-space-3: 12px;
+  --ss-space-4: 16px;
+  --ss-space-5: 20px;
+  --ss-space-6: 24px;
+  --ss-space-8: 32px;
+  --ss-radius-label: 4px;
+  --ss-radius-control: 8px;
+  --ss-radius-panel: 10px;
+  --ss-control-height: 36px;
+  --ss-switch-width: 36px;
+  --ss-switch-height: 22px;
+  --ss-duration: 160ms;
+
+  --ss-background: #f6f6f7;
+  --ss-surface: #ffffff;
+  --ss-subtle: #f1f1f4;
+  --ss-hover: #ebebef;
+  --ss-border: #e0e0e6;
+  --ss-border-strong: #c9cad3;
+  --ss-input-border: #888b99;
+  --ss-ink: #202026;
+  --ss-secondary: #4e4e5a;
+  --ss-muted: #5e606e;
+  --ss-accent: #c8102e;
+  --ss-accent-hover: #a40d20;
+  --ss-accent-soft: #fff0f2;
+  --ss-accent-ink: #9d1625;
+  --ss-accent-border: #e5a1aa;
+  --ss-accent-track: #f1bcc4;
+  --ss-on-accent: #ffffff;
+  --ss-focus: #bd1a31;
+  --ss-off-track: #737682;
+  --ss-thumb: #ffffff;
+  --ss-success: #176344;
+  --ss-warning: #754819;
+  --ss-warning-soft: #fff5e6;
+  --ss-error: #9a2929;
+  --ss-error-soft: #fff1f0;
+}
+
+/* The toolbar uses the extension palette. Game rows follow ESPN's existing theme. */
+:root.stopspoiling-ui,
+:root[data-stopspoiling-scoreboard] :is(.stopspoiling-scoreboard-toolbar, .theme-dark) {
+  --ss-background: #09090b;
+  --ss-surface: #18181b;
+  --ss-inset: #121214;
+  --ss-subtle: #27272a;
+  --ss-hover: #27272a;
+  --ss-border: #27272a;
+  --ss-border-strong: #3f3f46;
+  --ss-input-border: #3f3f46;
+  --ss-ink: #fafafa;
+  --ss-secondary: #a1a1aa;
+  --ss-muted: #a1a1aa;
+  --ss-disabled: #85858e;
+  --ss-accent: #c8102e;
+  --ss-accent-hover: #dd1433;
+  --ss-accent-soft: #34191f;
+  --ss-accent-ink: #fb5266;
+  --ss-accent-border: #8b293c;
+  --ss-accent-track: #783040;
+  --ss-on-accent: #fafafa;
+  --ss-focus: #fb5266;
+  --ss-off-track: #64646e;
+  --ss-success: #4ade80;
+  --ss-warning: #f5d39e;
+  --ss-warning-soft: #382d20;
+  --ss-error: #ffadb6;
+  --ss-error-soft: #34191f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.stopspoiling-ui,
+  :root[data-stopspoiling-scoreboard] {
+    --ss-duration: 0s;
+  }
+}

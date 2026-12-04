@@ -4,6 +4,8 @@ Every requirement in [Features and Requirements](documentation/docs/requirements
 turned into a check. The MVP is ready when every row passes on a release build
 loaded in a clean Chrome profile (#37).
 
+For the current scoreboard preview, start with the [saved-games demo](DEVELOPMENT.md#run-the-saved-games-demo). Repeat it in a fresh profile to catch first-open score exposure, then turn **Hide all unviewed scores** off and verify that scores for followed teams and saved matchups remain covered.
+
 - **Owner** is the issue that builds the behavior. Its owner supplies feature tests and fixes defects.
 - **How** says whether the check is automated in CI or done by hand.
 - Use a real ESPN NBA page for manual checks, plus the saved ESPN pages from #33 where noted.

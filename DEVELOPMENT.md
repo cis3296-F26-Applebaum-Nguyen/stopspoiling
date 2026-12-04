@@ -58,17 +58,24 @@ uploads the built extension as an artifact named `extension-chrome-mv3`.
 3. Click **Load unpacked** and choose `apps/extension/.output/chrome-mv3`.
 4. Open https://www.espn.com/nba/scoreboard.
 
-To check that it works:
+### Run the saved-games demo
 
-- Click the StopSpoiling icon (pin it from the puzzle-piece menu). The popup should say **Extension loaded**.
-- On the ESPN page, open DevTools. The `<html>` element should have `data-stopspoiling="loaded"`.
-- On `chrome://extensions`, click **service worker** on the StopSpoiling card to see the background worker's console.
+1. Open the StopSpoiling popup and click **Try a practice game**. Click **Reset demo** before presenting. The replay uses fictional games and runs offline.
+2. Save **76ers at Celtics** before tip-off. Click **Reveal score** on **Knicks at Bulls** to show what you can still read.
+3. Click **Play replay**. The 76ers game moves from tip-off to halftime to final while both of its scores stay covered. Use **Next update** to advance at your own pace.
+4. Open the popup to show the saved matchup, then click **Watched** to uncover its final. You can also use **Mark watched** on the card. **Reset demo** takes the replay back to pregame and clears sample choices.
+
+Optional for the presentation. Click **Full screen** for the replay, then press **Esc** when you want to open the toolbar popup.
+
+For everyday use, open the ESPN NBA scoreboard from the popup and follow the teams you care about. Turn **Hide all unviewed scores** off to read unrelated games while followed teams and saved games stay covered. Open the popup on the ESPN scoreboard to see that page’s matchups for your followed teams. The sample scoreboard uses fictional scores and has separate saved games, reveals, and mode settings. ESPN articles, other pages, and video can still show results.
 
 ### After a code change
 
 Run `yarn build` again, then click the reload (circular arrow) button on the
-extension's card in `chrome://extensions`. If you changed the content script, also
-refresh the ESPN tab. `yarn dev` does this for you in its own Chrome window.
+extension's card in `chrome://extensions`. An ESPN tab that is already open needs
+its own refresh. If the popup says **No ESPN scoreboard connected**, click **Reload
+this tab** while the ESPN scoreboard is active. Wait for **Scoreboard connected**
+before relying on hidden scores. `yarn dev` handles reloading in its own Chrome window.
 
 ## Settings and API keys
 

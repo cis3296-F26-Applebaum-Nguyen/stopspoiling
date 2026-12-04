@@ -51,3 +51,9 @@ export function getTeam(id: string): Team | undefined {
 export function teamName(id: string): string {
   return getTeam(id)?.name ?? id;
 }
+
+export function teamIdFromName(name: string): string | undefined {
+  const normalized = name.trim().toLowerCase();
+  if (normalized === 'los angeles clippers') return 'nba-lac';
+  return NBA_TEAMS.find((team) => [team.name, team.shortName, team.abbr].some((alias) => alias.toLowerCase() === normalized))?.id;
+}

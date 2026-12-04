@@ -1,0 +1,130 @@
+.ss-button,
+:root[data-stopspoiling-scoreboard] .stopspoiling-game-actions button {
+  align-items: center;
+  appearance: none;
+  background: var(--ss-button-bg, var(--ss-surface));
+  border: 1px solid var(--ss-button-border, var(--ss-border-strong));
+  border-radius: var(--ss-radius-control);
+  box-sizing: border-box;
+  color: var(--ss-button-ink, var(--ss-ink));
+  cursor: pointer;
+  display: inline-flex;
+  font: var(--ss-button-weight, 400) var(--ss-button-text, var(--ss-text-meta))/var(--ss-line) var(--ss-font);
+  gap: var(--ss-space-2);
+  justify-content: center;
+  min-block-size: var(--ss-control-height);
+  padding: var(--ss-space-1) var(--ss-space-3);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--ss-duration) ease, border-color var(--ss-duration) ease, color var(--ss-duration) ease;
+}
+
+:is(.ss-button, :root[data-stopspoiling-scoreboard] .stopspoiling-game-actions button):hover:not(:disabled) {
+  background: var(--ss-button-hover, var(--ss-hover));
+}
+
+:is(.ss-button--primary, .stopspoiling-game-actions button[data-stopspoiling-action='reveal']) {
+  --ss-button-bg: var(--ss-accent);
+  --ss-button-border: transparent;
+  --ss-button-ink: var(--ss-on-accent);
+  --ss-button-hover: var(--ss-accent-hover);
+  --ss-button-text: var(--ss-text-label);
+  --ss-button-weight: 500;
+}
+
+.ss-button--ghost {
+  --ss-button-bg: transparent;
+  --ss-button-border: transparent;
+  --ss-button-ink: var(--ss-secondary);
+}
+
+.ss-button--ghost:hover:not(:disabled) {
+  --ss-button-ink: var(--ss-ink);
+}
+
+:is(.ss-button, :root[data-stopspoiling-scoreboard] .stopspoiling-game-actions button):disabled {
+  background: var(--ss-subtle);
+  border-color: var(--ss-border);
+  color: var(--ss-muted);
+  cursor: default;
+  transition: none;
+}
+
+:is(.ss-button, .ss-switch, .stopspoiling-game-actions button, .stopspoiling-scoreboard-toolbar button)[hidden] {
+  display: none !important;
+}
+
+:is(.ss-switch, :root[data-stopspoiling-scoreboard] .stopspoiling-scoreboard-toolbar button[role='switch']) {
+  appearance: none;
+  background: var(--ss-off-track);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  block-size: var(--ss-switch-height);
+  inline-size: var(--ss-switch-width);
+  font: 500 var(--ss-text-label)/var(--ss-line) var(--ss-font);
+  padding: 0;
+  position: relative;
+  transition: background-color var(--ss-duration) ease;
+}
+
+:is(.ss-switch, :root[data-stopspoiling-scoreboard] .stopspoiling-scoreboard-toolbar button[role='switch'])[aria-checked='true'] {
+  background: var(--ss-accent);
+}
+
+:is(.ss-switch, :root[data-stopspoiling-scoreboard] .stopspoiling-scoreboard-toolbar button[role='switch']):disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+:is(.ss-switch, .stopspoiling-scoreboard-toolbar button[role='switch'])::before {
+  background: var(--ss-thumb);
+  border-radius: 50%;
+  content: '';
+  block-size: 16px;
+  inline-size: 16px;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  position: absolute;
+  transition: transform var(--ss-duration) ease;
+}
+
+:is(.ss-switch, .stopspoiling-scoreboard-toolbar button[role='switch'])[aria-checked='true']::before {
+  background: var(--ss-on-accent);
+  transform: translateX(calc(var(--ss-switch-width) - var(--ss-switch-height)));
+}
+
+:is(.stopspoiling-ui :is(a, button, select), .stopspoiling-scoreboard-toolbar button, .stopspoiling-game-actions button):focus-visible {
+  outline: 2px solid var(--ss-focus);
+  outline-offset: 2px;
+}
+
+.ss-icon {
+  block-size: var(--ss-icon-size, 16px);
+  display: block;
+  flex: none;
+  inline-size: var(--ss-icon-size, 16px);
+  pointer-events: none;
+}
+
+.ss-wordmark {
+  color: var(--ss-ink);
+  font-size: var(--ss-text-title);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.ss-wordmark span { color: var(--ss-accent-ink); }
+
+@media (forced-colors: active) {
+  :is(.ss-switch, .stopspoiling-scoreboard-toolbar button[role='switch']) {
+    border-color: ButtonText;
+  }
+
+  :is(.ss-switch, .stopspoiling-scoreboard-toolbar button[role='switch'])::before {
+    background: ButtonText;
+  }
+}

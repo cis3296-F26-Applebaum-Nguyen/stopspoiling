@@ -15,17 +15,19 @@ const ALLOWED = {
   permissions: ['storage', 'alarms'],
   // The only server the extension may contact: schedule.json on GitHub Pages.
   hostPermissions: ['https://cis3296-f26-applebaum-nguyen.github.io/*'],
-  // The MVP only runs on ESPN.
-  contentScriptMatches: ['*://*.espn.com/*'],
+  // This preview only injects on the ESPN NBA scoreboard.
+  contentScriptMatches: ['*://*.espn.com/nba/scoreboard*'],
   // Hosts that may appear in bundled code. Anything else needs a look.
   //   www.w3.org: SVG/XML namespace strings, never requested
   //   react.dev: links in React's error messages, never requested
   //   wxt.dev, github.com: links in WXT's storage error messages, never requested
+  //   www.espn.com: user-clicked scoreboard links, no background fetches
   bundleHosts: [
     'www.w3.org',
     'react.dev',
     'wxt.dev',
     'github.com',
+    'www.espn.com',
     'cis3296-f26-applebaum-nguyen.github.io',
   ],
 };
