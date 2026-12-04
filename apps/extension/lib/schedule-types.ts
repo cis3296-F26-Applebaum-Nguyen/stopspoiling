@@ -19,7 +19,7 @@ export interface Schedule {
   games: ScheduleGame[];
 }
 
-/** Light check that stored data looks like a schedule. #26 replaces this with Zod. */
+/** Light check that stored data looks like a schedule. #26 adds the full validator. */
 export function isSchedule(value: unknown): value is Schedule {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Partial<Schedule>;

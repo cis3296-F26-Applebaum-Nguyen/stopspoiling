@@ -1,31 +1,5 @@
+import { isGameProtected } from '@stopspoiling/engine';
 import type { ScheduleGame } from './schedule-types';
-
-// TEMPORARY: same rule as isGameProtected() in PR #39 (#32).
-// Once #39 is merged, replace this copy with:
-//   import { isGameProtected } from '@stopspoiling/engine';
-const MS_PER_HOUR = 60 * 60 * 1000;
-
-export function isGameProtected(
-  startMs: number,
-  nowMs: number,
-  options: {
-    watched: boolean;
-    hasSelectedTeam: boolean;
-    pausedGlobally?: boolean;
-    pausedForSite?: boolean;
-    windowHours?: number;
-  },
-): boolean {
-  const endMs = startMs + (options.windowHours ?? 48) * MS_PER_HOUR;
-  return (
-    options.hasSelectedTeam &&
-    !options.watched &&
-    !options.pausedGlobally &&
-    !options.pausedForSite &&
-    nowMs >= startMs &&
-    nowMs < endMs
-  );
-}
 
 /** What the popup shows next to a game. Never a score. */
 export type GameLabel = 'Upcoming' | 'Blurred' | 'Watched' | 'Not blurred';
