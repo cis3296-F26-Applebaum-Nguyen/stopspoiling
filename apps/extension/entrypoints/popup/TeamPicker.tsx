@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { NBA_TEAMS } from '@/lib/teams';
+import { NBA_TEAMS } from '@stopspoiling/shared';
 
 interface Props {
   favoriteTeamIds: readonly string[];

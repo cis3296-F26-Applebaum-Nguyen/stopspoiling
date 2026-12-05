@@ -1,4 +1,4 @@
-import type { ScheduleGame } from './schedule-types';
+import type { ScheduleGame } from '@stopspoiling/shared';
 
 export interface PrevNext {
   previous: ScheduleGame | null;

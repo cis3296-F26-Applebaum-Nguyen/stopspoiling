@@ -3,7 +3,7 @@
  * Shows each favorite team's previous and next game and whether it is blurred.
  * It never shows scores, winners or result text.
  */
-import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/storage';
+import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/extension-storage';
 import TeamCard from './TeamCard';
 import TeamPicker from './TeamPicker';
 import { usePopupData } from './use-popup-data';

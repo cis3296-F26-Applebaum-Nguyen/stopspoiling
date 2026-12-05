@@ -1,8 +1,7 @@
 import { formatGameTime } from '@/lib/format-time';
 import { getPrevNextGame, homeOrAway, opponentId } from '@/lib/prev-next';
 import { gameLabel } from '@/lib/protection';
-import type { ScheduleGame } from '@/lib/schedule-types';
-import { teamName } from '@/lib/teams';
+import { teamName, type ScheduleGame } from '@stopspoiling/shared';
 
 interface Props {
   teamId: string;
