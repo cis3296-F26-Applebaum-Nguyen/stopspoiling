@@ -3,19 +3,19 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import App from '@/entrypoints/popup/App';
-import type { Schedule } from '@/lib/schedule-types';
-import { favoriteTeamIdsItem, scheduleItem, watchedGameIdsItem } from '@/lib/storage';
+import { toUtcTime, type Schedule } from '@stopspoiling/shared';
+import { favoriteTeamIdsItem, scheduleItem, watchedGameIdsItem } from '@/lib/extension-storage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const HOUR = 60 * 60 * 1000;
-const at = (hoursFromNow: number) => new Date(Date.now() + hoursFromNow * HOUR).toISOString();
+const at = (hoursFromNow: number) => toUtcTime(new Date(Date.now() + hoursFromNow * HOUR));
 
 function makeSchedule(): Schedule {
   return {
     schemaVersion: 1,
     league: 'NBA',
-    generatedAt: new Date().toISOString(),
+    generatedAt: toUtcTime(new Date()),
     games: [
       { id: 'tsdb:1', league: 'NBA', homeTeamId: 'nba-phi', awayTeamId: 'nba-bos', startTimeUtc: at(-20), status: 'scheduled' },
       { id: 'tsdb:2', league: 'NBA', homeTeamId: 'nba-tor', awayTeamId: 'nba-phi', startTimeUtc: at(30), status: 'scheduled' },

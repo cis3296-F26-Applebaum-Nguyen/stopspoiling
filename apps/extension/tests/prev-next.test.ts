@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getPrevNextGame, homeOrAway, opponentId } from '@/lib/prev-next';
-import type { ScheduleGame } from '@/lib/schedule-types';
+import type { ScheduleGame } from '@stopspoiling/shared';
 
 function game(id: string, home: string, away: string, start: string | null, status: ScheduleGame['status'] = 'scheduled'): ScheduleGame {
   return { id, league: 'NBA', homeTeamId: home, awayTeamId: away, startTimeUtc: start, status };

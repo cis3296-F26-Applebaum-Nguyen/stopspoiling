@@ -1,5 +1,5 @@
 import { isGameProtected } from '@stopspoiling/engine';
-import type { ScheduleGame } from './schedule-types';
+import type { ScheduleGame } from '@stopspoiling/shared';
 
 /** What the popup shows next to a game. Never a score. */
 export type GameLabel = 'Upcoming' | 'Blurred' | 'Watched' | 'Not blurred';
