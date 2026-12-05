@@ -113,7 +113,7 @@ describe('watch-list dashboard', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await act(async () => {
-      container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      container.querySelector('form.team-picker')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     await settle();
 

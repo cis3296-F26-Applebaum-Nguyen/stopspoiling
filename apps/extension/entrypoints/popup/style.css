@@ -185,3 +185,47 @@ footer {
   font-size: 12px;
   opacity: 0.7;
 }
+
+/* Pause and spoiler window (#29) */
+.protection {
+  margin: 0 0 12px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  font-size: 12px;
+}
+.protection-state {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.protection-state.is-active {
+  color: #16a34a;
+}
+.protection-state.is-paused {
+  color: #d97706;
+}
+.protection-detail {
+  font-weight: 400;
+}
+.protection-buttons {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.window-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.window-setting input {
+  width: 4.5em;
+}
+.protection-state.is-off {
+  color: #dc2626;
+}
+.window-error {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #dc2626;
+}

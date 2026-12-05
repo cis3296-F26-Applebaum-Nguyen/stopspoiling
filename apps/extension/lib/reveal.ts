@@ -1,0 +1,85 @@
+// Temporary reveal (#29, REQ-4.1, REQ-4.2).
+//
+// PROVISIONAL CONTRACT, not agreed with Davit (#33) yet:
+//   - #33 marks each hidden score element with  data-ss-blurred
+//   - a revealed element gets                    data-ss-revealed  (and loses data-ss-blurred)
+//   - #33 must not re-blur an element that has   data-ss-revealed
+// Reveals live only in the page: nothing is saved, the game is not marked
+// watched, other tabs stay blurred, and a reload blurs it again.
+
+export const BLURRED_ATTRIBUTE = 'data-ss-blurred';
+export const REVEALED_ATTRIBUTE = 'data-ss-revealed';
+const BLURRED_SELECTOR = `[${BLURRED_ATTRIBUTE}]`;
+
+export const REVEAL_QUESTION = 'Reveal this score? It may spoil the game.';
+
+/**
+ * Placeholder blur so pause and reveal can be seen on fixture pages.
+ * #33 owns the real styling. Paused pages show everything.
+ */
+export const PROVISIONAL_BLUR_CSS = `
+html:not([data-stopspoiling-paused]) [${BLURRED_ATTRIBUTE}] {
+  filter: blur(8px);
+  cursor: pointer;
+}
+html:not([data-stopspoiling-paused]) [${BLURRED_ATTRIBUTE}]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+`;
+
+/** Makes blurred elements reachable and named for keyboard and screen-reader users. */
+export function prepareBlurred(root: ParentNode = document): void {
+  for (const element of root.querySelectorAll<HTMLElement>(BLURRED_SELECTOR)) {
+    if (!element.hasAttribute('tabindex')) element.tabIndex = 0;
+    element.setAttribute('role', 'button');
+    element.setAttribute('aria-label', 'Hidden score. Press Enter to reveal.');
+  }
+}
+
+/** Reveals one element. Only that element changes. */
+export function revealElement(element: Element): void {
+  element.removeAttribute(BLURRED_ATTRIBUTE);
+  element.setAttribute(REVEALED_ATTRIBUTE, '');
+  element.removeAttribute('role');
+  element.removeAttribute('aria-label');
+}
+
+export interface RevealOptions {
+  /** Asks the user. Defaults to window.confirm. Return false to cancel. */
+  confirm?: (question: string) => boolean | Promise<boolean>;
+  /** True while protection is paused: clicks then pass through untouched. */
+  isPaused?: () => boolean;
+}
+
+/**
+ * Click (or Enter / Space) on a blurred score asks before revealing it.
+ * Uses one listener on the document, so elements #33 blurs later are covered too.
+ * Returns a function that removes the listeners.
+ */
+export function installReveal(doc: Document = document, options: RevealOptions = {}): () => void {
+  const ask = options.confirm ?? ((question: string) => doc.defaultView?.confirm(question) ?? false);
+  const paused = options.isPaused ?? (() => doc.documentElement.hasAttribute('data-stopspoiling-paused'));
+
+  async function handle(event: Event, target: EventTarget | null) {
+    if (paused()) return;
+    const element = target instanceof Element ? target.closest(BLURRED_SELECTOR) : null;
+    if (!element) return;
+    // Stop ESPN's own link or handler under the score from running.
+    event.preventDefault();
+    event.stopPropagation();
+    if (await ask(REVEAL_QUESTION)) revealElement(element);
+  }
+
+  const onClick = (event: MouseEvent) => void handle(event, event.target);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') void handle(event, event.target);
+  };
+
+  doc.addEventListener('click', onClick, true);
+  doc.addEventListener('keydown', onKeyDown, true);
+  return () => {
+    doc.removeEventListener('click', onClick, true);
+    doc.removeEventListener('keydown', onKeyDown, true);
+  };
+}
