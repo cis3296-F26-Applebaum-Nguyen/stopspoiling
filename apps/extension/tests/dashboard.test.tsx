@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import App from '@/entrypoints/popup/App';
 import { toUtcTime, type Schedule } from '@stopspoiling/shared';
-import { favoriteTeamIdsItem, scheduleItem, watchedGameIdsItem } from '@/lib/extension-storage';
+import { favoriteTeamIdsItem, lastRefreshErrorItem, scheduleItem, watchedGameIdsItem } from '@/lib/extension-storage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -150,5 +150,36 @@ describe('watch-list dashboard', () => {
     await settle();
     expect(container.textContent).not.toContain('Spoilers Ahead!');
     expect(container.textContent).toContain('at Toronto Raptors');
+  });
+});
+
+describe('schedule refresh in the popup (#27)', () => {
+  it('says the schedule was never downloaded on a fresh profile', async () => {
+    await renderPopup(false);
+    expect(container.textContent).toContain('Schedule not downloaded yet');
+    expect(container.textContent).toContain('Spoilers Ahead!');
+  });
+
+  it('asks the worker to refresh and shows done', async () => {
+    const send = vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockResolvedValue({ ok: true, games: 2 } as never);
+    await renderPopup();
+    const button = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Refresh')!;
+    await act(async () => button.click());
+    await settle();
+    expect(send).toHaveBeenCalledWith({ type: 'stopspoiling:refresh-schedule' });
+    expect(container.textContent).toContain('Up to date');
+  });
+
+  it('shows a failed refresh and the saved error', async () => {
+    vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockResolvedValue({ ok: false, error: 'HTTP 404' } as never);
+    await renderPopup();
+    const button = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Refresh')!;
+    await act(async () => button.click());
+    await act(async () => {
+      await lastRefreshErrorItem.setValue('Schedule download failed (HTTP 404)');
+    });
+    await settle();
+    expect(container.textContent).toContain('Refresh failed');
+    expect(container.textContent).toContain('Last refresh failed: Schedule download failed (HTTP 404)');
   });
 });
