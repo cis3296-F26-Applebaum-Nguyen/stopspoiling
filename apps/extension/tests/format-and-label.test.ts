@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatGameTime } from '@/lib/format-time';
 import { gameLabel } from '@/lib/protection';
-import type { ScheduleGame } from '@/lib/schedule-types';
+import type { ScheduleGame } from '@stopspoiling/shared';
 
 const NY = 'America/New_York';
 const LA = 'America/Los_Angeles';

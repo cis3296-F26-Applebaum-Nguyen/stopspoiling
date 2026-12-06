@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
-import { makeSampleSchedule } from '@/lib/sample-schedule';
-import type { Schedule } from '@/lib/schedule-types';
+import { DEFAULT_SETTINGS, makeSampleSchedule, type Schedule, type Settings } from '@stopspoiling/shared';
 import {
-  favoriteTeamIdsItem,
   getCachedSchedule,
+  getSettings,
+  getWatchedGameIds,
   scheduleItem,
   watchedGameIdsItem,
-} from '@/lib/storage';
+  watchSettings,
+} from '@/lib/extension-storage';
 
 export interface PopupData {
   loading: boolean;
+  settings: Settings;
   favoriteTeamIds: string[];
   watchedGameIds: string[];
   schedule: Schedule | null;
@@ -23,7 +25,7 @@ export interface PopupData {
  */
 export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
   const [loading, setLoading] = useState(true);
-  const [favoriteTeamIds, setFavoriteTeamIds] = useState<string[]>([]);
+  const [settings, setSettings] = useState<Settings>({ ...DEFAULT_SETTINGS });
   const [watchedGameIds, setWatchedGameIds] = useState<string[]>([]);
   const [cached, setCached] = useState<Schedule | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -32,13 +34,13 @@ export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
     let active = true;
 
     async function load() {
-      const [favorites, watched, schedule] = await Promise.all([
-        favoriteTeamIdsItem.getValue(),
-        watchedGameIdsItem.getValue(),
+      const [saved, watched, schedule] = await Promise.all([
+        getSettings(),
+        getWatchedGameIds(),
         getCachedSchedule(),
       ]);
       if (!active) return;
-      setFavoriteTeamIds(favorites);
+      setSettings(saved);
       setWatchedGameIds(watched);
       setCached(schedule);
       setLoading(false);
@@ -46,8 +48,10 @@ export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
     void load();
 
     // Update the screen when storage changes (here, in another popup, or from the worker).
-    const unwatchFavorites = favoriteTeamIdsItem.watch((value) => setFavoriteTeamIds(value));
-    const unwatchWatched = watchedGameIdsItem.watch((value) => setWatchedGameIds(value));
+    const unwatchSettings = watchSettings((value) => active && setSettings(value));
+    const unwatchWatched = watchedGameIdsItem.watch(() => {
+      void getWatchedGameIds().then((ids) => active && setWatchedGameIds(ids));
+    });
     const unwatchSchedule = scheduleItem.watch(() => {
       void getCachedSchedule().then((schedule) => active && setCached(schedule));
     });
@@ -57,7 +61,7 @@ export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
 
     return () => {
       active = false;
-      unwatchFavorites();
+      unwatchSettings();
       unwatchWatched();
       unwatchSchedule();
       clearInterval(timer);
@@ -67,5 +71,13 @@ export function usePopupData(useSampleWhenEmpty: boolean): PopupData {
   const usingSample = cached === null && useSampleWhenEmpty;
   const schedule = cached ?? (usingSample ? makeSampleSchedule(now) : null);
 
-  return { loading, favoriteTeamIds, watchedGameIds, schedule, usingSample, now };
+  return {
+    loading,
+    settings,
+    favoriteTeamIds: settings.favoriteTeamIds,
+    watchedGameIds,
+    schedule,
+    usingSample,
+    now,
+  };
 }
