@@ -5,6 +5,7 @@
  */
 import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/extension-storage';
 import ProtectionControls from './ProtectionControls';
+import RefreshStatus from './RefreshStatus';
 import TeamCard from './TeamCard';
 import TeamPicker from './TeamPicker';
 import { usePopupData } from './use-popup-data';
@@ -31,7 +32,7 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
       ) : (
         <>
           <ProtectionControls settings={settings} hasSchedule={schedule !== null} />
-          {/* #27 adds the refresh button and error details in this area. */}
+          <RefreshStatus />
           {schedule === null && (
             <p className="warning" role="alert">
               <strong>Spoilers Ahead!</strong> No game schedule has loaded yet, so scores are not
