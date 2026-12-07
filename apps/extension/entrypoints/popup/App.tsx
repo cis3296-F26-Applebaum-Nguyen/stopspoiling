@@ -4,6 +4,7 @@
  * It never shows scores, winners or result text.
  */
 import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/extension-storage';
+import ProtectionControls from './ProtectionControls';
 import RefreshStatus from './RefreshStatus';
 import TeamCard from './TeamCard';
 import TeamPicker from './TeamPicker';
@@ -16,7 +17,7 @@ interface Props {
 
 export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props) {
   const { version } = browser.runtime.getManifest();
-  const { loading, favoriteTeamIds, watchedGameIds, schedule, usingSample, now } =
+  const { loading, settings, favoriteTeamIds, watchedGameIds, schedule, usingSample, now } =
     usePopupData(useSampleWhenEmpty);
 
   return (
@@ -30,6 +31,7 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
         <p className="empty">Loading...</p>
       ) : (
         <>
+          <ProtectionControls settings={settings} hasSchedule={schedule !== null} />
           <RefreshStatus />
           {schedule === null && (
             <p className="warning" role="alert">
@@ -57,6 +59,7 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
                   games={schedule?.games ?? []}
                   watchedGameIds={watchedGameIds}
                   now={now}
+                  windowHours={settings.spoilerWindowHours}
                   onRemove={(id) => void removeFavoriteTeam(id)}
                 />
               ))}

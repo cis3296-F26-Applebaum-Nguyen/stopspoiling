@@ -8,11 +8,13 @@ interface Props {
   games: readonly ScheduleGame[];
   watchedGameIds: readonly string[];
   now: Date;
+  /** Spoiler window from settings (REQ-1.5). */
+  windowHours: number;
   onRemove: (teamId: string) => void;
 }
 
 /** One favorite team: its previous and next game. Never shows a score or result. */
-export default function TeamCard({ teamId, games, watchedGameIds, now, onRemove }: Props) {
+export default function TeamCard({ teamId, games, watchedGameIds, now, windowHours, onRemove }: Props) {
   const { previous, next } = getPrevNextGame(games, teamId, now);
   const name = teamName(teamId);
 
@@ -34,8 +36,8 @@ export default function TeamCard({ teamId, games, watchedGameIds, now, onRemove 
         <p className="empty">No games for this team in the current schedule.</p>
       ) : (
         <dl className="games">
-          <GameRow title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} />
-          <GameRow title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} />
+          <GameRow title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} />
+          <GameRow title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} />
         </dl>
       )}
     </li>
@@ -48,9 +50,10 @@ interface RowProps {
   teamId: string;
   watchedGameIds: readonly string[];
   now: Date;
+  windowHours: number;
 }
 
-function GameRow({ title, game, teamId, watchedGameIds, now }: RowProps) {
+function GameRow({ title, game, teamId, watchedGameIds, now, windowHours }: RowProps) {
   if (game === null) {
     return (
       <>
@@ -62,7 +65,7 @@ function GameRow({ title, game, teamId, watchedGameIds, now }: RowProps) {
     );
   }
 
-  const label = gameLabel(game, now, watchedGameIds);
+  const label = gameLabel(game, now, watchedGameIds, windowHours);
 
   return (
     <>
