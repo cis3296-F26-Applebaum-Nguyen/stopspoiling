@@ -277,8 +277,14 @@ export function applyEspnProtection(
     }
 
     for (const score of block.scoreElements) {
-      // A user-confirmed temporary reveal remains visible until page reload.
-      if (score.hasAttribute(REVEALED_ATTRIBUTE)) continue;
+      // A user-confirmed temporary reveal remains visible until page reload,
+      // but only for the same game. ESPN can reuse an element for another one.
+      if (score.hasAttribute(REVEALED_ATTRIBUTE)) {
+        if (score.getAttribute('data-ss-game-id') === engineMatch.gameId) {
+          continue;
+        }
+        score.removeAttribute(REVEALED_ATTRIBUTE);
+      }
 
       score.setAttribute(BLURRED_ATTRIBUTE, '');
       score.setAttribute('data-ss-game-id', engineMatch.gameId);
