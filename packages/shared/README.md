@@ -5,7 +5,7 @@ One format for games, teams and settings, used by every package (#26). Pure Type
 | File | What's in it |
 | --- | --- |
 | `src/schedule.ts` | `Schedule`, `ScheduleGame` (alias `Game`), `GameStatus`, `validateSchedule()`, `findScheduleProblems()`, `toUtcTime()` |
-| `src/teams.ts` | `NBA_TEAMS` (all 30, IDs like `nba-phi`), `getTeam()`, `teamName()`, `teamIdFromName()`, `teamNamesFor()` |
+| `src/teams.ts` | `NBA_TEAMS` (all 30, IDs like `nba-phi`), `getTeam()`, `teamName()`, `teamIdFromName()`, `teamIdFromLabel()`, `teamNamesFor()` |
 | `src/settings.ts` | `Settings`, `LocalState`, `DEFAULT_SETTINGS`, `STORAGE_KEYS`, `withSettingsDefaults()`, `cleanSettingsPatch()`, `isPaused()` |
 | `src/samples.ts` | `makeSampleSchedule(now)` and the matching favorites and watched IDs, for offline work and tests |
 
@@ -35,6 +35,20 @@ import { findScheduleProblems, validateSchedule, ScheduleValidationError } from 
 
 const schedule = validateSchedule(candidate); // throws ScheduleValidationError listing every problem
 ```
+
+### ESPN scoreboard (#33)
+
+```ts
+import { teamIdFromLabel } from '@stopspoiling/shared';
+
+// One team label read off a game card. Full names, nicknames, aliases and
+// abbreviations (NBA "GSW" or ESPN "GS") all work. The whole label must match.
+teamIdFromLabel('76ers'); // 'nba-phi'
+teamIdFromLabel('LAL'); // 'nba-lal'
+teamIdFromLabel('LA'); // undefined: could be either LA team
+```
+
+Use `teamIdFromName()` only for the schedule provider's full names, and `teamNamesFor()` for searching headlines.
 
 ### Engine (`packages/engine`)
 

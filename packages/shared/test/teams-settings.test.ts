@@ -12,7 +12,9 @@ import {
   SAMPLE_GAME_IDS,
   SAMPLE_WATCHED_GAME_IDS,
   STORAGE_KEYS,
+  teamIdFromLabel,
   teamIdFromName,
+  teamLabelsFor,
   teamNamesFor,
   withSettingsDefaults,
 } from '../src/index.js';
@@ -38,6 +40,69 @@ describe('teams', () => {
     expect(teamIdFromName('Los Angeles Lakers')).toBe('nba-lal');
     expect(teamIdFromName('Sixers')).toBeUndefined();
     expect(teamIdFromName(null)).toBeUndefined();
+  });
+
+  it('maps every label ESPN may show for a team to its ID', () => {
+    for (const team of NBA_TEAMS) {
+      for (const label of teamLabelsFor(team)) {
+        expect(teamIdFromLabel(label), label).toBe(team.id);
+        expect(teamIdFromLabel(label.toUpperCase()), label).toBe(team.id);
+        expect(teamIdFromLabel(label.toLowerCase()), label).toBe(team.id);
+      }
+    }
+  });
+
+  it('never gives two teams the same label', () => {
+    const owners = new Map<string, string>();
+    for (const team of NBA_TEAMS) {
+      for (const label of new Set(teamLabelsFor(team).map((l) => l.toLowerCase()))) {
+        expect(owners.get(label), `"${label}" is used by ${owners.get(label)} and ${team.id}`).toBeUndefined();
+        owners.set(label, team.id);
+      }
+    }
+  });
+
+  it('reads nicknames, aliases and both styles of abbreviation', () => {
+    expect(teamIdFromLabel('76ers')).toBe('nba-phi');
+    expect(teamIdFromLabel('Sixers')).toBe('nba-phi');
+    expect(teamIdFromLabel('PHI')).toBe('nba-phi');
+    expect(teamIdFromLabel('Celtics')).toBe('nba-bos');
+    expect(teamIdFromLabel('GSW')).toBe('nba-gsw');
+    expect(teamIdFromLabel('GS')).toBe('nba-gsw');
+    expect(teamIdFromLabel('NY')).toBe('nba-nyk');
+    expect(teamIdFromLabel('NO')).toBe('nba-nop');
+    expect(teamIdFromLabel('SA')).toBe('nba-sas');
+    expect(teamIdFromLabel('UTAH')).toBe('nba-uta');
+    expect(teamIdFromLabel('WSH')).toBe('nba-was');
+    expect(teamIdFromLabel('Trail Blazers')).toBe('nba-por');
+  });
+
+  it('tells the two LA teams apart', () => {
+    for (const label of ['LA Clippers', 'Los Angeles Clippers', 'Clippers', 'Clips', 'LAC']) {
+      expect(teamIdFromLabel(label), label).toBe('nba-lac');
+    }
+    for (const label of ['Los Angeles Lakers', 'LA Lakers', 'Lakers', 'LAL']) {
+      expect(teamIdFromLabel(label), label).toBe('nba-lal');
+    }
+  });
+
+  it('ignores case and extra spaces, including non-breaking ones', () => {
+    expect(teamIdFromLabel('  boston   CELTICS ')).toBe('nba-bos');
+    expect(teamIdFromLabel('Trail\u00a0Blazers')).toBe('nba-por');
+    expect(teamIdFromLabel('\n76ers\t')).toBe('nba-phi');
+  });
+
+  it('returns nothing for partial, ambiguous, unknown or empty labels', () => {
+    for (const label of ['LA', 'Los', 'Los Angeles', 'Boston', 'Celtic', 'Celtics win', 'Blazers fan', 'XYZ', '', '   ']) {
+      expect(teamIdFromLabel(label), label).toBeUndefined();
+    }
+    expect(teamIdFromLabel(null)).toBeUndefined();
+    expect(teamIdFromLabel(undefined)).toBeUndefined();
+  });
+
+  it('keeps teamIdFromName to full names only', () => {
+    expect(teamIdFromName('Celtics')).toBeUndefined();
+    expect(teamIdFromName('BOS')).toBeUndefined();
   });
 
   it('gives the engine full name, nickname and aliases', () => {
