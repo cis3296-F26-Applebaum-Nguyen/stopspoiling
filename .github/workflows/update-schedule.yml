@@ -1,0 +1,88 @@
+name: Update schedule
+
+# Fetches NBA games, validates them and publishes schedule.json to GitHub Pages (#35).
+# Scheduled and manual runs take exactly the same steps.
+on:
+  schedule:
+    # Every hour at :17 (UTC). The extension refreshes every 3 hours, so it never sees data
+    # more than about an hour older than its own refresh. One run makes about 22 requests,
+    # 2.1 s apart, well under TheSportsDB's limit of 30 requests per minute.
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One schedule update at a time. A run never cancels another one halfway through a publish.
+concurrency:
+  group: update-schedule
+  cancel-in-progress: false
+
+env:
+  SCHEDULE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/schedule.json
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          cache-dependency-path: yarn.lock
+
+      - name: Install locked dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Fetch and build the schedule
+        id: updater
+        env:
+          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
+          SCHEDULE_OUTPUT_PATH: ${{ runner.temp }}/schedule/schedule.json
+          SCHEDULE_RECENT_DAYS: ${{ vars.SCHEDULE_RECENT_DAYS }}
+          SCHEDULE_UPCOMING_DAYS: ${{ vars.SCHEDULE_UPCOMING_DAYS }}
+          SCHEDULE_REQUEST_DELAY_MS: ${{ vars.SCHEDULE_REQUEST_DELAY_MS }}
+        run: |
+          set +e
+          yarn --silent workspace @stopspoiling/schedule-updater run update
+          code=$?
+          set -e
+          case "$code" in
+            0) exit 0 ;;
+            2) reason="configuration problem (is the THESPORTSDB_API_KEY secret set?)" ;;
+            3) reason="the provider request failed (network, HTTP error or rate limit)" ;;
+            4) reason="the fetched schedule failed validation" ;;
+            *) reason="unexpected error" ;;
+          esac
+          echo "::error title=Schedule not updated::Exit code $code: $reason. The previous schedule.json is still published."
+          exit "$code"
+
+      - name: Validate before publishing
+        env:
+          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
+        run: yarn --silent workspace @stopspoiling/schedule-updater run validate-file "$RUNNER_TEMP/schedule/schedule.json"
+
+      - name: Publish to gh-pages (keeps the docs)
+        run: bash scripts/publish-gh-pages.sh schedule "$RUNNER_TEMP/schedule/schedule.json"
+
+      - name: Check the live URL
+        run: |
+          expected="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).generatedAt' "$RUNNER_TEMP/schedule/schedule.json")"
+          bash scripts/verify-published-schedule.sh "$SCHEDULE_URL" "$expected"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Schedule update: ${{ job.status }}"
+            echo ""
+            echo "- URL: $SCHEDULE_URL"
+            if [ -f "$RUNNER_TEMP/schedule/schedule.json" ]; then
+              node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(`- Generated: ${s.generatedAt}\n- Games: ${s.games.length}`)' "$RUNNER_TEMP/schedule/schedule.json"
+            else
+              echo "- No new file was produced; the previous schedule.json stays published."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
