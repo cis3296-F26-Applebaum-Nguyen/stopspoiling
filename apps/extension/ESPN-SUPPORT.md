@@ -3,18 +3,19 @@
 StopSpoiling currently supports NBA score areas on these ESPN page types:
 
 - NBA scoreboard pages containing `Scoreboard` or `ScoreCell` game blocks.
-- NBA game pages containing `Gamestrip` or competitor blocks.
 - NBA team pages when games use the same scoreboard components.
 
 ## How matching works
 
 The ESPN content script reads the two team names and the two score elements from each game block. Team names may be full names, nicknames, abbreviations, or known aliases.
 
-The script then finds the matching game in the cached schedule and sends normalized text such as `76ers 112-108 Celtics` to the shared matching engine.
+The script then finds the matching game in the cached schedule and asks the shared engine whether that game is protected. The page layout already says which two elements are the scores, so no text matching is needed. This also covers the score strip at the top of ESPN pages, which shows abbreviations such as `MIA` and `GS`.
 
 Only the score elements are blurred. Links, team names, buttons, headlines, and unrelated team mentions remain usable.
 
 When the same teams play more than once, the displayed game date is used to select the correct schedule game. If there is not enough information to identify one game safely, StopSpoiling leaves the score unchanged instead of guessing.
+
+NBA game pages (`/nba/game/_/gameId/...`) are not covered yet: ESPN uses different class names there. That is a follow-up.
 
 ## Live updates
 
@@ -38,7 +39,7 @@ Protected scores use the `data-ss-blurred` attribute. The temporary-reveal featu
 
 The local fixtures in `tests/espn.test.ts` cover:
 
-- Scoreboard and game-page layouts.
+- Scoreboard layouts, including abbreviations such as `MIA` and `GS`.
 - Team names and scores in separate elements.
 - Protected and watched games.
 - Unselected teams and unrelated team mentions.
@@ -52,3 +53,4 @@ Run the tests with:
 
 ```bash
 yarn workspace @stopspoiling/extension test -- espn.test.ts
+```

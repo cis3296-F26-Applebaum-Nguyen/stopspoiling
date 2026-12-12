@@ -7,6 +7,7 @@ import {
   observeEspnChanges,
   readEspnGameBlock,
 } from '@/lib/sites/espn';
+import { prepareBlurred } from '@/lib/reveal';
 import type { Schedule, Settings } from '@stopspoiling/shared';
 
 const SCOREBOARD_FIXTURE = `
@@ -353,3 +354,99 @@ describe('ESPN dynamic page updates', () => {
   });
 });
 
+describe('ESPN review fixes (#53)', () => {
+  const STRIP_SCHEDULE: Schedule = {
+    ...SCHEDULE,
+    games: [
+      {
+        id: 'espn:mia-ind',
+        league: 'NBA',
+        homeTeamId: 'nba-ind',
+        awayTeamId: 'nba-mia',
+        startTimeUtc: '2026-12-07T20:00:00Z',
+        status: 'scheduled',
+      },
+      {
+        id: 'espn:gsw-nop',
+        league: 'NBA',
+        homeTeamId: 'nba-nop',
+        awayTeamId: 'nba-gsw',
+        startTimeUtc: '2026-12-07T20:00:00Z',
+        status: 'scheduled',
+      },
+    ],
+  };
+
+  it('blurs the score strip, which uses abbreviations and ESPN short forms', () => {
+    document.body.innerHTML = `
+      <article class="ScoreCell">
+        <span class="ScoreCell__TeamName">MIA</span>
+        <span class="ScoreCell__Score" id="mia">100</span>
+        <span class="ScoreCell__TeamName">IND</span>
+        <span class="ScoreCell__Score" id="ind">98</span>
+      </article>
+      <article class="ScoreCell">
+        <span class="ScoreCell__TeamName">GS</span>
+        <span class="ScoreCell__Score" id="gs">110</span>
+        <span class="ScoreCell__TeamName">NO</span>
+        <span class="ScoreCell__Score" id="no">105</span>
+      </article>
+    `;
+
+    const count = apply({
+      schedule: STRIP_SCHEDULE,
+      settings: { ...SETTINGS, favoriteTeamIds: ['nba-mia', 'nba-gsw'] },
+    });
+
+    expect(count).toBe(2);
+    for (const id of ['mia', 'ind', 'gs', 'no']) {
+      expect(document.getElementById(id)?.hasAttribute('data-ss-blurred')).toBe(true);
+    }
+    expect(document.getElementById('gs')?.getAttribute('data-ss-game-id')).toBe('espn:gsw-nop');
+  });
+
+  it("matches a date shown on the page against the game's local date, not UTC", () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      // 7:30 pm ET on Dec 7 is 00:30 UTC on Dec 8.
+      const evening: Schedule = {
+        ...SCHEDULE,
+        games: [{ ...SCHEDULE.games[0]!, startTimeUtc: '2026-12-08T00:30:00Z' }],
+      };
+      document.body.innerHTML = PROTECTED_FIXTURE;
+      const block = findEspnGameBlocks(document)[0]!;
+
+      expect(matchScheduleGame(block, evening)?.id).toBe('espn:401');
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
+  });
+
+  it('removes the accessibility attributes it added when a score stops being protected', () => {
+    document.body.innerHTML = PROTECTED_FIXTURE;
+    apply();
+    prepareBlurred(document);
+
+    const score = document.getElementById('phi-score')!;
+    expect(score.getAttribute('role')).toBe('button');
+
+    apply({ settings: { ...SETTINGS, pausedGlobally: true } });
+
+    expect(score.hasAttribute('data-ss-blurred')).toBe(false);
+    expect(score.hasAttribute('role')).toBe(false);
+    expect(score.hasAttribute('aria-label')).toBe(false);
+    expect(score.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it("leaves ESPN's own attributes alone on scores it never blurred", () => {
+    document.body.innerHTML = PROTECTED_FIXTURE;
+    const score = document.getElementById('phi-score')!;
+    score.setAttribute('role', 'cell');
+
+    apply({ watchedGameIds: ['espn:401'] });
+
+    expect(score.getAttribute('role')).toBe('cell');
+  });
+});

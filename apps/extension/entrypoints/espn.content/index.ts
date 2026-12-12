@@ -2,6 +2,7 @@ import { getNextProtectionChange } from '@stopspoiling/engine';
 
 import {
   DEFAULT_SETTINGS,
+  isSitePaused,
   type Schedule,
   type Settings,
 } from '@stopspoiling/shared';
@@ -119,10 +120,9 @@ function scheduleBoundaryUpdate(doc: Document): void {
   }
 
   const nowMs = Date.now();
-  const pausedForSite = currentState.settings.pausedSites.some(
-    (site) =>
-      location.hostname === site ||
-      location.hostname.endsWith(`.${site}`),
+  const pausedForSite = isSitePaused(
+    currentState.settings,
+    location.hostname,
   );
 
   const changes = currentState.schedule?.games

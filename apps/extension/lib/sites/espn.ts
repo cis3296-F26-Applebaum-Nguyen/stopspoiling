@@ -5,10 +5,10 @@
  * remain in @stopspoiling/engine.
  */
 
-import { isGameProtected, matchSpoiler } from '@stopspoiling/engine';
+import { isGameProtected } from '@stopspoiling/engine';
 import {
-  NBA_TEAMS,
-  teamNamesFor,
+  isSitePaused,
+  teamIdFromLabel,
   type Schedule,
   type ScheduleGame,
   type Settings,
@@ -128,31 +128,6 @@ export interface EspnProtectionState {
   now?: Date;
 }
 
-function normalizeName(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-/** Converts an ESPN team name, nickname, abbreviation or alias to our team ID. */
-export function findTeamId(name: string): string | null {
-  const wanted = normalizeName(name);
-
-  for (const team of NBA_TEAMS) {
-    const names = [
-      team.name,
-      team.shortName,
-      team.abbr,
-      ...team.aliases,
-      ...(team.providerNames ?? []),
-    ];
-
-    if (names.some((candidate) => normalizeName(candidate) === wanted)) {
-      return team.id;
-    }
-  }
-
-  return null;
-}
-
 function sameTeams(
   game: ScheduleGame,
   firstTeamId: string,
@@ -166,12 +141,24 @@ function sameTeams(
   );
 }
 
+/** The calendar date (YYYY-MM-DD) of an ISO time in the browser's time zone. */
+function localDate(iso: string): string {
+  const d = new Date(iso);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
 function displayedDate(container: HTMLElement): string | null {
   const explicitDate = container.dataset.gameDate;
   if (explicitDate) return explicitDate.slice(0, 10);
 
   const time = container.querySelector<HTMLTimeElement>('time[datetime]');
-  return time?.dateTime ? time.dateTime.slice(0, 10) : null;
+  if (!time?.dateTime) return null;
+  // A value with a time is a moment, so use the viewer's local date for it.
+  return time.dateTime.includes('T')
+    ? localDate(time.dateTime)
+    : time.dateTime.slice(0, 10);
 }
 
 /**
@@ -186,8 +173,8 @@ export function matchScheduleGame(
 ): ScheduleGame | null {
   if (!schedule) return null;
 
-  const firstTeamId = findTeamId(block.teamNames[0]);
-  const secondTeamId = findTeamId(block.teamNames[1]);
+  const firstTeamId = teamIdFromLabel(block.teamNames[0]);
+  const secondTeamId = teamIdFromLabel(block.teamNames[1]);
   if (!firstTeamId || !secondTeamId) return null;
 
   let candidates = schedule.games.filter((game) =>
@@ -197,7 +184,8 @@ export function matchScheduleGame(
   const date = displayedDate(block.container);
   if (date) {
     candidates = candidates.filter(
-      (game) => game.startTimeUtc?.slice(0, 10) === date,
+      (game) =>
+        game.startTimeUtc !== null && localDate(game.startTimeUtc) === date,
     );
   }
 
@@ -206,9 +194,14 @@ export function matchScheduleGame(
 
 function clearProtection(block: EspnGameBlock): void {
   for (const score of block.scoreElements) {
+    // Only undo what we added, so ESPN's own attributes stay alone.
+    if (!score.hasAttribute(BLURRED_ATTRIBUTE)) continue;
     score.removeAttribute(BLURRED_ATTRIBUTE);
     score.removeAttribute('data-ss-game-id');
     score.removeAttribute('data-ss-reason');
+    score.removeAttribute('role');
+    score.removeAttribute('aria-label');
+    score.removeAttribute('tabindex');
   }
 }
 
@@ -221,10 +214,7 @@ export function applyEspnProtection(
   state: EspnProtectionState,
 ): number {
   const nowMs = (state.now ?? new Date()).getTime();
-  const pausedForSite = state.settings.pausedSites.some(
-    (site) =>
-      state.hostname === site || state.hostname.endsWith(`.${site}`),
-  );
+  const pausedForSite = isSitePaused(state.settings, state.hostname);
 
   let protectedGames = 0;
 
@@ -256,33 +246,20 @@ export function applyEspnProtection(
       },
     );
 
-    const engineMatch = matchSpoiler(
-      block.normalizedText,
-      [
-        {
-          id: game.id,
-          teams: [
-            teamNamesFor(game.homeTeamId),
-            teamNamesFor(game.awayTeamId),
-          ],
-          isProtected: protectedGame,
-        },
-      ],
-      game.id,
-    );
-
-    if (!engineMatch) {
+    if (!protectedGame) {
       clearProtection(block);
       continue;
     }
 
+    // The page layout already says these two elements are this game's scores,
+    // so no text matching is needed (ESPN's score strip uses abbreviations).
     for (const score of block.scoreElements) {
       // A user-confirmed temporary reveal remains visible until page reload.
       if (score.hasAttribute(REVEALED_ATTRIBUTE)) continue;
 
       score.setAttribute(BLURRED_ATTRIBUTE, '');
-      score.setAttribute('data-ss-game-id', engineMatch.gameId);
-      score.setAttribute('data-ss-reason', engineMatch.reason);
+      score.setAttribute('data-ss-game-id', game.id);
+      score.setAttribute('data-ss-reason', 'score');
     }
 
     protectedGames += 1;
