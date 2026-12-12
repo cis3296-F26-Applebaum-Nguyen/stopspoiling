@@ -5,8 +5,8 @@ name: Update schedule
 on:
   schedule:
     # Every hour at :17 (UTC). The extension refreshes every 3 hours, so it never sees data
-    # more than about an hour older than its own refresh. One run makes about 22 requests,
-    # 2.1 s apart, well under TheSportsDB's limit of 30 requests per minute.
+    # more than about an hour older than its own refresh. One run makes about 22 requests
+    # (one per day), 2.1 s apart, well under TheSportsDB's limit of 30 requests per minute.
     - cron: "17 * * * *"
   workflow_dispatch:
   
@@ -41,6 +41,9 @@ jobs:
       - name: Fetch and build the schedule
         id: updater
         env:
+          # ESPN's public feed by default (#56): every game, no key. Set the repository
+          # variable SCHEDULE_PROVIDER to "thesportsdb" to go back (needs the key secret).
+          SCHEDULE_PROVIDER: ${{ vars.SCHEDULE_PROVIDER || 'espn' }}
           THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
           SCHEDULE_OUTPUT_PATH: ${{ runner.temp }}/schedule/schedule.json
           SCHEDULE_RECENT_DAYS: ${{ vars.SCHEDULE_RECENT_DAYS }}
@@ -53,7 +56,7 @@ jobs:
           set -e
           case "$code" in
             0) exit 0 ;;
-            2) reason="configuration problem (is the THESPORTSDB_API_KEY secret set?)" ;;
+            2) reason="configuration problem (check SCHEDULE_PROVIDER; thesportsdb needs the THESPORTSDB_API_KEY secret)" ;;
             3) reason="the provider request failed (network, HTTP error or rate limit)" ;;
             4) reason="the fetched schedule failed validation" ;;
             *) reason="unexpected error" ;;

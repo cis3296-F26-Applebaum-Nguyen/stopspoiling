@@ -2,7 +2,7 @@
 export type GameStatus = "scheduled" | "postponed" | "canceled";
 
 export interface ScheduleGame {
-  id: string; // "tsdb:<idEvent>", stable even if the start time changes
+  id: string; // "tsdb:<idEvent>" or "espn:<event id>", stable even if the start time changes
   league: "NBA";
   homeTeamId: string; // e.g. "nba-phi"
   awayTeamId: string;

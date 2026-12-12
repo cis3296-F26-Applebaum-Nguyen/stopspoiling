@@ -1,6 +1,6 @@
 # Schedule updater
 
-Fetches NBA games from TheSportsDB and writes `schedule.json` in the shared game format
+Fetches NBA games from ESPN's public scoreboard feed or TheSportsDB and writes `schedule.json` in the shared game format
 (no scores, no results). The `Update schedule` workflow runs it every hour and publishes the file to GitHub Pages (see [Publishing](#publishing-github-actions)).
 
 ## Command
@@ -18,13 +18,14 @@ Other commands: `yarn workspace @stopspoiling/schedule-updater test` and `... ty
 
 | Variable | Required | Default | Meaning |
 | --- | --- | --- | --- |
-| `THESPORTSDB_API_KEY` | yes | none | API key. Keep it in `.env` (git-ignored) locally, or a secret in CI. Never commit it. |
+| `SCHEDULE_PROVIDER` | no | `thesportsdb` | `espn` (no key, every game) or `thesportsdb`. The workflow uses `espn` unless the repository variable says otherwise |
+| `THESPORTSDB_API_KEY` | for `thesportsdb` | none | API key. Keep it in `.env` (git-ignored) locally, or a secret in CI. Never commit it. Not used by `espn` |
 | `SCHEDULE_OUTPUT_PATH` | no | `./out/schedule.json` | Where the file is written, relative to the working directory (the service folder when run through yarn) |
 | `SCHEDULE_RECENT_DAYS` | no | `7` | Days of past games to include (1 to 30). Provisional until #32 fixes the spoiler-window range |
 | `SCHEDULE_UPCOMING_DAYS` | no | `14` | Days of upcoming games to include (1 to 30) |
 | `SCHEDULE_REQUEST_DELAY_MS` | no | `2100` | Pause between requests, to stay under the provider's limit of 30 requests per minute |
 
-Copy `.env.example` to `.env` and fill in the key. For quick tests only, the provider's public free key is `123`.
+Copy `.env.example` to `.env` and fill in the key, or set `SCHEDULE_PROVIDER=espn` and leave it empty. For quick tests only, TheSportsDB's public free key is `123`.
 
 ## Output
 
@@ -43,8 +44,8 @@ format is in `sample/schedule.sample.json` for offline development.
 }
 ```
 
-- **Game IDs** are `tsdb:<provider event id>`. They never depend on the start time, so a rescheduled game keeps its ID.
-- **Times** are UTC (`...Z`). The provider sends times without a zone; they are UTC.
+- **Game IDs** are `espn:<event id>` or `tsdb:<event id>`. They never depend on the start time, so a rescheduled game keeps its ID. Switching providers changes every ID, so games marked watched before the switch are forgotten.
+- **Times** are UTC (`...Z`). TheSportsDB sends times without a zone; they are UTC. ESPN sends UTC.
 - **Teams** use shared IDs like `nba-phi`. Games are sorted by start time.
 - **Status** is `scheduled`, `postponed` or `canceled`. A postponed game has `startTimeUtc: null` when the provider gives no time; a time is never invented. A scheduled game with no usable time is skipped and reported. The format has no "finished" state, so finished games stay `scheduled`.
 - **No scores or results** are copied. Only the fields above are written.
@@ -58,7 +59,7 @@ It also refuses to publish an empty result (no usable games).
 | Exit code | Meaning |
 | --- | --- |
 | 0 | Success |
-| 2 | Configuration problem (missing key, bad number) |
+| 2 | Configuration problem (unknown provider, missing key, bad number) |
 | 3 | Provider request failed (network, HTTP error, rate limit, bad response) |
 | 4 | Validation failed (including "no usable games") |
 | 1 | Anything else |
@@ -66,11 +67,21 @@ It also refuses to publish an empty result (no usable games).
 Logs and error messages never contain the API key or any score. Requests that hit a rate limit (HTTP 429)
 or a server error are retried up to 3 times, waiting as long as the provider asks.
 
+## Provider notes (ESPN, checked 2026-12-12)
+
+- Endpoint used: `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=YYYYMMDD`, one request per date in the window (ranges return HTTP 400). No key.
+- It returns every game of the day (13 on Dec 10, 2026). A full 22-day window gave 139 games with none skipped.
+- **Unofficial and undocumented.** ESPN can change or block it without notice. If it does, runs fail with exit code 3 and the previous file stays live.
+- **It includes scores.** Only id, teams, start time and status are read; tests check that no score reaches the file.
+- Teams are matched by ESPN's abbreviation (`GS`, `NY`, `NO`, `SA`, `UTAH`, `WSH` included) through `teamIdFromLabel` in `@stopspoiling/shared`, then by full name. Unknown teams (e.g. the All-Star game) are skipped and reported.
+- `STATUS_POSTPONED` and `STATUS_CANCELED` map to `postponed` and `canceled`; everything else, including final, stays `scheduled`. A game with `timeValid: false` has no start time.
+- A saved response for tests is in `test/fixtures/espn-scoreboard-2026-12-10.json`.
+
 ## Provider notes (TheSportsDB, checked 2026-11-23)
 
 - Endpoint used: `GET https://www.thesportsdb.com/api/v1/json/<key>/eventsday.php?d=YYYY-MM-DD&l=4387` (NBA league id `4387`), one request per UTC date in the window.
 - `l=NBA` returned no events. The league lists `eventsnextleague.php` and `eventspastleague.php` returned only 1 event each with the free key, so they are not used.
-- **The free key is not enough for a reliable feed.** It returned at most 3 games per day, and the game IDs had gaps, so games are missing. It also has a limit of 30 requests per minute and is shared by everyone, so it hits HTTP 429. The command prints a warning for any day with exactly 3 events. A premium key is likely needed (or another source such as ESPN's public scoreboard).
+- **The free key is not enough for a reliable feed.** It returned at most 3 games per day, and the game IDs had gaps, so games are missing. It also has a limit of 30 requests per minute and is shared by everyone, so it hits HTTP 429. The command prints a warning for any day with exactly 3 events. A premium key is likely needed. This is why the workflow now uses ESPN (#56).
 
 ## Temporary pieces
 
@@ -101,8 +112,8 @@ Scheduled and manual runs take the same steps:
 If any step before publishing fails, the run fails with an error that names the cause, and nothing is pushed.
 The previous `schedule.json` stays live.
 
-Hourly runs keep the file fresh for the extension's 3-hour refresh. Each run makes about 22 requests,
-2.1 s apart, which stays under the provider's limit of 30 requests per minute.
+Hourly runs keep the file fresh for the extension's 3-hour refresh. Each run makes about 22 requests
+(one per day), 2.1 s apart, which stays under TheSportsDB's limit of 30 requests per minute.
 GitHub can start scheduled runs several minutes late. Pages caches files for up to 10 minutes.
 
 ### Docs and schedule share `gh-pages`
@@ -117,7 +128,8 @@ Both workflows publish through `scripts/publish-gh-pages.sh`, and neither one er
 
 | Name | Kind | Required | Meaning |
 | --- | --- | --- | --- |
-| `THESPORTSDB_API_KEY` | Repository secret | yes | Provider API key |
+| `SCHEDULE_PROVIDER` | Repository variable | no | `espn` when unset. Set to `thesportsdb` to go back to TheSportsDB |
+| `THESPORTSDB_API_KEY` | Repository secret | for `thesportsdb` | TheSportsDB API key |
 | `SCHEDULE_RECENT_DAYS` | Repository variable | no | Overrides the default of 7 days back |
 | `SCHEDULE_UPCOMING_DAYS` | Repository variable | no | Overrides the default of 14 days ahead |
 | `SCHEDULE_REQUEST_DELAY_MS` | Repository variable | no | Overrides the default delay of 2100 ms |
@@ -138,8 +150,8 @@ Open the failed run. The red annotation at the top gives the updater's exit code
 
 | Exit code | Cause | What to check |
 | --- | --- | --- |
-| 2 | Configuration | Is the `THESPORTSDB_API_KEY` secret set? Are the variables whole numbers from 1 to 30? |
-| 3 | Provider request | Is TheSportsDB down, or rate limiting (429)? The next hourly run usually recovers. |
+| 2 | Configuration | Is `SCHEDULE_PROVIDER` `espn` or `thesportsdb`? For `thesportsdb`, is the `THESPORTSDB_API_KEY` secret set? Are the variables whole numbers from 1 to 30? |
+| 3 | Provider request | Is the provider down, rate limiting (429), or (ESPN) has the feed changed? The next hourly run usually recovers. |
 | 4 | Validation | The step log lists each problem. The data or the shared format changed. |
 | 1 | Other | Read the step log. |
 
