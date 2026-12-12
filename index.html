@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.9.2">
 <title data-rh="true">Stopspoiling</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://cis3296-F26-Applebaum-Nguyen.github.io/stopspoiling/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docusaurus_tag" content="default"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docsearch:docusaurus_tag" content="default"><meta data-rh="true" property="og:title" content="Stopspoiling"><meta data-rh="true" name="description" content="Project documentation"><meta data-rh="true" property="og:description" content="Project documentation"><link data-rh="true" rel="icon" href="/stopspoiling/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://cis3296-F26-Applebaum-Nguyen.github.io/stopspoiling/"><link data-rh="true" rel="alternate" href="https://cis3296-F26-Applebaum-Nguyen.github.io/stopspoiling/" hreflang="en"><link data-rh="true" rel="alternate" href="https://cis3296-F26-Applebaum-Nguyen.github.io/stopspoiling/" hreflang="x-default"><script data-rh="true">function insertBanner(){var n=document.createElement("div");n.id="__docusaurus-base-url-issue-banner-container";n.innerHTML='\n<div id="__docusaurus-base-url-issue-banner" style="border: thick solid red; background-color: rgb(255, 230, 179); margin: 20px; padding: 20px; font-size: 20px;">\n   <p style="font-weight: bold; font-size: 30px;">Your Docusaurus site did not load properly.</p>\n   <p>A very common reason is a wrong site <a href="https://docusaurus.io/docs/docusaurus.config.js/#baseUrl" style="font-weight: bold;">baseUrl configuration</a>.</p>\n   <p>Current configured baseUrl = <span style="font-weight: bold; color: red;">/stopspoiling/</span> </p>\n   <p>We suggest trying baseUrl = <span id="__docusaurus-base-url-issue-banner-suggestion-container" style="font-weight: bold; color: green;"></span></p>\n</div>\n',document.body.prepend(n);var e=document.getElementById("__docusaurus-base-url-issue-banner-suggestion-container"),s=window.location.pathname,o="/"===s.substr(-1)?s:s+"/";e.innerHTML=o}document.addEventListener("DOMContentLoaded",function(){void 0===window.docusaurus&&insertBanner()})</script><link rel="stylesheet" href="/stopspoiling/assets/css/styles.79f7b21c.css">
-<script src="/stopspoiling/assets/js/runtime~main.6b4cb54c.js" defer="defer"></script>
-<script src="/stopspoiling/assets/js/main.6e585f05.js" defer="defer"></script>
+<script src="/stopspoiling/assets/js/runtime~main.7112e9cf.js" defer="defer"></script>
+<script src="/stopspoiling/assets/js/main.eab4045d.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <svg style="display: none;"><defs>
@@ -15,7 +15,7 @@
 <h2 id="project-abstract">Project Abstract</h2>
 <p>The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking <strong>Watched</strong> reveals one game&#x27;s results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.</p>
 <blockquote>
-<p><strong>Project status:</strong> StopSpoiling is in development. The extension loads in Chrome but does not blur scores yet. The features below describe the first version the team is building. To install, build and load it, see the <a href="DEVELOPMENT.md">development setup guide</a>.</p>
+<p><strong>Project status:</strong> StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team&#x27;s previous and next game, mark games <strong>Watched</strong> or <strong>Unwatched</strong>, pause protection, change the no-spoiler window, and refresh the schedule. Blurring scores on ESPN.com is still being finished, so scores are not blurred yet. The list below describes the first version the team is building. To install, build and load it, see the <a href="DEVELOPMENT.md">development setup guide</a>.</p>
 </blockquote>
 <h2 id="high-level-requirements">High-Level Requirements</h2>
 <p>In the first version, a user will be able to:</p>
@@ -34,7 +34,7 @@
 <ol>
 <li>Jordan follows the Philadelphia 76ers. She opens the StopSpoiling popup and adds the 76ers to her Watch List.</li>
 <li>On game night, the popup shows tonight&#x27;s 76ers game as their next game. She&#x27;s at work, so she plans to watch the replay later.</li>
-<li>On her break she opens ESPN.com. Scores and headlines with the final score are blurred.</li>
+<li>On her break she opens ESPN.com. The score for that game is blurred.</li>
 <li>At home she watches the replay. When it ends, she opens the popup and clicks <strong>Watched</strong> next to the game.</li>
 <li>Scores for that 76ers game now show normally. Any other game she follows that she hasn&#x27;t watched yet stays hidden.</li>
 </ol>
@@ -43,9 +43,10 @@
 <ul>
 <li><strong>Chrome extension</strong> (TypeScript, Manifest V3)<!-- -->
 <ul>
+<li>Built with <strong>WXT</strong>, a framework for Chrome extensions.</li>
 <li>A <strong>React popup</strong> where the user manages teams, watched games, the no-spoiler window, pausing, and manual refresh.</li>
-<li>A <strong>content script</strong> that runs only on ESPN.com, blurs scores before they appear, and keeps checking new content as the user scrolls.</li>
-<li>A <strong>matching engine</strong> that decides what counts as a spoiler. It looks for team names and nicknames (&quot;Sixers,&quot; &quot;PHI&quot;) and scores (&quot;112-108&quot;).</li>
+<li>A <strong>content script</strong> that runs only on ESPN.com, blurs the scores of protected games, and keeps checking new content as the user scrolls.</li>
+<li>A <strong>matching engine</strong> that decides what counts as a spoiler. It looks for team names and nicknames (&quot;Sixers,&quot; &quot;PHI&quot;), scores (&quot;112-108&quot;), and result words (&quot;wins,&quot; &quot;beats&quot;).</li>
 <li>A <strong>background service worker</strong> that downloads the game schedule every 3 hours and saves it in Chrome storage. If a download fails, it keeps the last good copy.</li>
 </ul>
 </li>
@@ -58,21 +59,17 @@
 </li>
 </ul>
 <p><strong>Data flow:</strong> TheSportsDB → GitHub Actions → <code>schedule.json</code> on GitHub Pages → Chrome extension → ESPN.com</p>
-<p><strong>Planned testing:</strong> Vitest for unit tests, and GitHub Actions to run the tests on each pull request.</p>
+<p><strong>Testing:</strong> Vitest unit and feature tests, plus a privacy and permissions check of the built extension (<code>yarn check:extension</code>). GitHub Actions type-checks, tests and builds every pull request. See the <a href="TESTING.md">MVP acceptance checklist</a> for every check, including the ones done by hand.</p>
 <p>See the <a href="https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/docs/requirements/system-block-diagram">System Architecture page</a> for the full design.</p>
 <h2 id="background">Background</h2>
 <p>Fans watching recorded NBA games can run into results before they watch. Existing tools offer several approaches. SpoilerProtection advertises spoiler hiding across social, video, search, and news sites. ScoreBlur advertises automatic soccer and basketball score and thumbnail blurring; its listing describes a paid extension with a free trial. Spoiler Slayer is an open-source TV/movie blocker supporting shared lists, customizable filters, and reveal controls. X’s keyword muting provides filtering within X, but its documentation warns that muted content can still appear in search.</p>
-<p>StopSpoiling plans to use the NBA schedule and the user&#x27;s selected teams to build a watch list, reducing repeated keyword setup. Per-game “Watched” controls would let someone reveal a game they have finished while keeping other unwatched games protected. These are planned capabilities, rather than claims that existing blockers cannot provide similar features.</p>
+<p>StopSpoiling uses the NBA schedule and the user&#x27;s selected teams to build a watch list, reducing repeated keyword setup. Per-game “Watched” controls let someone reveal a game they have finished while keeping other unwatched games protected. This describes StopSpoiling&#x27;s approach, not a claim that existing blockers cannot provide similar features.</p>
 <p>Privacy claims require care: SpoilerProtection’s listing mentions anonymous analytics but also declares no data collection. ScoreBlur’s developer states that detection runs locally while licensing exchanges limited data. Spoiler Slayer’s README describes it as tracking-free. StopSpoiling’s proposal targets a free, open-source extension without browsing-history collection; implementation must support that goal.</p>
-<h3 id="development-references">Development References</h3>
-<ul>
-<li>Chrome content scripts: reading and modifying web pages for filtering.</li>
-<li>TheSportsDB API documentation: NBA schedule endpoints, authentication, and access limits. Confirm its coverage, terms, and limits before integration.</li>
-</ul>
 <h2 id="required-resources">Required Resources</h2>
 <ul>
 <li><a href="https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts">Chrome content scripts</a>: reading and modifying web pages for filtering.</li>
 <li><a href="https://www.thesportsdb.com/documentation">TheSportsDB API documentation</a>: NBA schedule endpoints, authentication, and access limits.</li>
+<li><a href="DEVELOPMENT.md">Development setup guide</a>: tools, install steps, and how to load the extension in Chrome.</li>
 </ul>
 <h2 id="contributors">Contributors</h2>
 <ul>
