@@ -10,7 +10,7 @@ A Google Chrome extension that hides NBA scores on ESPN.com until the user has w
 
 The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
-> **Project status:** StopSpoiling is in development. The extension loads in Chrome but does not blur scores yet. The features below describe the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
+> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games **Watched** or **Unwatched**, pause protection, change the no-spoiler window, and refresh the schedule. Blurring scores on ESPN.com is still being finished, so scores are not blurred yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
 
 ## High-Level Requirements
 
@@ -30,7 +30,7 @@ For example:
 
 1. Jordan follows the Philadelphia 76ers. She opens the StopSpoiling popup and adds the 76ers to her Watch List.
 2. On game night, the popup shows tonight's 76ers game as their next game. She's at work, so she plans to watch the replay later.
-3. On her break she opens ESPN.com. Scores and headlines with the final score are blurred.
+3. On her break she opens ESPN.com. The score for that game is blurred.
 4. At home she watches the replay. When it ends, she opens the popup and clicks **Watched** next to the game.
 5. Scores for that 76ers game now show normally. Any other game she follows that she hasn't watched yet stays hidden.
 
@@ -39,9 +39,10 @@ For example:
 StopSpoiling has two main parts.
 
 - **Chrome extension** (TypeScript, Manifest V3)
+  - Built with **WXT**, a framework for Chrome extensions.
   - A **React popup** where the user manages teams, watched games, the no-spoiler window, pausing, and manual refresh.
-  - A **content script** that runs only on ESPN.com, blurs scores before they appear, and keeps checking new content as the user scrolls.
-  - A **matching engine** that decides what counts as a spoiler. It looks for team names and nicknames ("Sixers," "PHI") and scores ("112-108").
+  - A **content script** that runs only on ESPN.com, blurs the scores of protected games, and keeps checking new content as the user scrolls.
+  - A **matching engine** that decides what counts as a spoiler. It looks for team names and nicknames ("Sixers," "PHI"), scores ("112-108"), and result words ("wins," "beats").
   - A **background service worker** that downloads the game schedule every 3 hours and saves it in Chrome storage. If a download fails, it keeps the last good copy.
 - **Schedule updater** (Node.js, TypeScript)
   - A scheduled GitHub Actions job pulls the NBA schedule from TheSportsDB.
@@ -50,7 +51,7 @@ StopSpoiling has two main parts.
 
 **Data flow:** TheSportsDB → GitHub Actions → `schedule.json` on GitHub Pages → Chrome extension → ESPN.com
 
-**Planned testing:** Vitest for unit tests, and GitHub Actions to run the tests on each pull request.
+**Testing:** Vitest unit and feature tests, plus a privacy and permissions check of the built extension (`yarn check:extension`). GitHub Actions type-checks, tests and builds every pull request. See the [MVP acceptance checklist](TESTING.md) for every check, including the ones done by hand.
 
 See the [System Architecture page](https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/docs/requirements/system-block-diagram) for the full design.
 
@@ -58,19 +59,15 @@ See the [System Architecture page](https://cis3296-f26-applebaum-nguyen.github.i
 
 Fans watching recorded NBA games can run into results before they watch. Existing tools offer several approaches. SpoilerProtection advertises spoiler hiding across social, video, search, and news sites. ScoreBlur advertises automatic soccer and basketball score and thumbnail blurring; its listing describes a paid extension with a free trial. Spoiler Slayer is an open-source TV/movie blocker supporting shared lists, customizable filters, and reveal controls. X’s keyword muting provides filtering within X, but its documentation warns that muted content can still appear in search.
 
-StopSpoiling plans to use the NBA schedule and the user's selected teams to build a watch list, reducing repeated keyword setup. Per-game “Watched” controls would let someone reveal a game they have finished while keeping other unwatched games protected. These are planned capabilities, rather than claims that existing blockers cannot provide similar features.
+StopSpoiling uses the NBA schedule and the user's selected teams to build a watch list, reducing repeated keyword setup. Per-game “Watched” controls let someone reveal a game they have finished while keeping other unwatched games protected. This describes StopSpoiling's approach, not a claim that existing blockers cannot provide similar features.
 
 Privacy claims require care: SpoilerProtection’s listing mentions anonymous analytics but also declares no data collection. ScoreBlur’s developer states that detection runs locally while licensing exchanges limited data. Spoiler Slayer’s README describes it as tracking-free. StopSpoiling’s proposal targets a free, open-source extension without browsing-history collection; implementation must support that goal.
-
-### Development References
-
-- Chrome content scripts: reading and modifying web pages for filtering.
-- TheSportsDB API documentation: NBA schedule endpoints, authentication, and access limits. Confirm its coverage, terms, and limits before integration.
 
 ## Required Resources
 
 - [Chrome content scripts](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts): reading and modifying web pages for filtering.
 - [TheSportsDB API documentation](https://www.thesportsdb.com/documentation): NBA schedule endpoints, authentication, and access limits.
+- [Development setup guide](DEVELOPMENT.md): tools, install steps, and how to load the extension in Chrome.
 
 ## Contributors
 

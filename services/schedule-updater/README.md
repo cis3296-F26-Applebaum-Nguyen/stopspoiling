@@ -1,7 +1,7 @@
 # Schedule updater
 
 Fetches NBA games from TheSportsDB and writes `schedule.json` in the shared game format
-(no scores, no results). Run by hand today; #35 runs it automatically and publishes the file.
+(no scores, no results). The `Update schedule` workflow runs it every hour and publishes the file to GitHub Pages (see [Publishing](#publishing-github-actions)).
 
 ## Command
 
@@ -80,6 +80,69 @@ Until the shared package from #26 lands, three local files stand in for it. Repl
 - `src/team-ids.temp.ts` (provider team name to team ID)
 - `src/validate-output.ts` (schedule validation)
 
-## Handoff to #35
+## Publishing (GitHub Actions)
 
-Run `yarn workspace @stopspoiling/schedule-updater run update` with `THESPORTSDB_API_KEY` set from a secret. Publish `services/schedule-updater/out/schedule.json` only when the exit code is 0.
+**Published URL:** <https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/schedule.json>
+
+The extension downloads this file (#27). Its only host permission is
+`https://cis3296-f26-applebaum-nguyen.github.io/*` (#28). The extension never calls the provider and holds no key.
+
+### How it runs
+
+`.github/workflows/update-schedule.yml` runs every hour at :17 UTC, and on demand.
+Scheduled and manual runs take the same steps:
+
+1. Install locked dependencies with the Node version in `.nvmrc`.
+2. Run the updater (`run update`). It validates the result and refuses an empty one.
+3. Check the file again (`run validate-file`). This step also rejects a file that contains the API key.
+4. Publish it as `schedule.json` at the root of the `gh-pages` branch with `scripts/publish-gh-pages.sh`.
+5. Wait for Pages to serve the new file, then validate the live copy (`scripts/verify-published-schedule.sh`).
+
+If any step before publishing fails, the run fails with an error that names the cause, and nothing is pushed.
+The previous `schedule.json` stays live.
+
+Hourly runs keep the file fresh for the extension's 3-hour refresh. Each run makes about 22 requests,
+2.1 s apart, which stays under the provider's limit of 30 requests per minute.
+GitHub can start scheduled runs several minutes late. Pages caches files for up to 10 minutes.
+
+### Docs and schedule share `gh-pages`
+
+Both workflows publish through `scripts/publish-gh-pages.sh`, and neither one erases the other's files:
+
+- **Docs deploy** (`deploy.yml`) replaces everything except `schedule.json`. It no longer uses `docusaurus deploy`, which wiped the branch and force-pushed.
+- **Schedule update** replaces only `schedule.json`.
+- Both start from the latest `gh-pages` commit and push without `--force`. If the other workflow pushed first, the push is rejected, and the script starts again from the new commit (up to 5 tries).
+
+### Secrets and settings
+
+| Name | Kind | Required | Meaning |
+| --- | --- | --- | --- |
+| `THESPORTSDB_API_KEY` | Repository secret | yes | Provider API key |
+| `SCHEDULE_RECENT_DAYS` | Repository variable | no | Overrides the default of 7 days back |
+| `SCHEDULE_UPCOMING_DAYS` | Repository variable | no | Overrides the default of 14 days ahead |
+| `SCHEDULE_REQUEST_DELAY_MS` | Repository variable | no | Overrides the default delay of 2100 ms |
+
+Set them in **Settings → Secrets and variables → Actions**. GitHub masks the secret in logs, and the updater
+removes it from its own error messages.
+
+### Run it manually
+
+1. Open **Actions → Update schedule**.
+2. Click **Run workflow** on `main`.
+3. When it finishes, open the run summary for the URL, `generatedAt` and game count.
+4. Open the schedule URL and the docs site to check both.
+
+### Diagnose a failed update
+
+Open the failed run. The red annotation at the top gives the updater's exit code:
+
+| Exit code | Cause | What to check |
+| --- | --- | --- |
+| 2 | Configuration | Is the `THESPORTSDB_API_KEY` secret set? Are the variables whole numbers from 1 to 30? |
+| 3 | Provider request | Is TheSportsDB down, or rate limiting (429)? The next hourly run usually recovers. |
+| 4 | Validation | The step log lists each problem. The data or the shared format changed. |
+| 1 | Other | Read the step log. |
+
+If **Publish** fails, a push to `gh-pages` was rejected 5 times; rerun the workflow.
+If **Check the live URL** fails, open the "pages build and deployment" run under Actions.
+Never print the key or add `set -x` to a step that has it in its environment.

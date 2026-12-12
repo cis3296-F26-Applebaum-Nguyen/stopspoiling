@@ -43,12 +43,12 @@ StopSpoiling has two main parts: a **schedule updater** and a **Chrome extension
 **Data flow:** TheSportsDB → GitHub Actions → `schedule.json` on GitHub Pages → Chrome extension → ESPN.com
 
 - **Schedule updater (Node.js, TypeScript):** a scheduled GitHub Actions job pulls the NBA schedule from TheSportsDB [2], converts it into one shared format, and publishes a `schedule.json` file to GitHub Pages. Each data source follows the same interface, so new sources can be added later. API keys stay in GitHub Actions secrets, and no separate server is needed.
-- **Chrome extension (TypeScript, Manifest V3):** a React popup for managing teams, watched games, the no-spoiler window, pausing, and manual refresh; a content script that runs only on ESPN.com and blurs scores with CSS [1] before they appear, using `MutationObserver` to catch new content while scrolling; and a background service worker that downloads the schedule every 3 hours and saves it in Chrome storage.
-- **Matching engine (TypeScript):** finds team names and nicknames ("76ers," "Sixers," "PHI") and score patterns ("112-108"), only for protected games. A game is protected when one of its teams is on the Watch List, it is not marked **Watched**, it is inside the no-spoiler window, and protection is not paused.
+- **Chrome extension (TypeScript, Manifest V3, built with WXT):** a React popup for managing teams, watched games, the no-spoiler window, pausing, and manual refresh; a content script that runs only on ESPN.com and blurs the scores of protected games with CSS [1], using `MutationObserver` to catch new content while scrolling; and a background service worker that downloads the schedule every 3 hours and saves it in Chrome storage.
+- **Matching engine (TypeScript):** finds team names and nicknames ("76ers," "Sixers," "PHI"), score patterns ("112-108"), and result words ("wins," "beats"), only for protected games. A game is protected when one of its teams is on the Watch List, it is not marked **Watched**, it is inside the no-spoiler window, and protection is not paused.
 
-**Testing:** Vitest for unit tests, and GitHub Actions to run tests on every pull request.
+**Testing:** Vitest for unit and feature tests, and a privacy and permissions check of the built extension (`yarn check:extension`). GitHub Actions type-checks, tests and builds every pull request.
 
-**Already exists:** Chrome Extension APIs, React, Vite, Node.js, Yarn, Vitest, GitHub Actions and Pages, and the TheSportsDB API. **Built by this project:** the matching engine, page blurring, schedule updater, team nickname data, popup, and all tests.
+**Already exists:** Chrome Extension APIs, WXT, React, Node.js, Yarn, Vitest, GitHub Actions and Pages, and the TheSportsDB API. **Built by this project:** the matching engine, page blurring, schedule updater, team nickname data, popup, and all tests.
 
 See the [System Architecture](./system-block-diagram.md) page for the block diagram and component details.
 
@@ -72,7 +72,7 @@ Similar products:
 - **ScoreBlur [4]:** advertises automatic soccer and basketball score and thumbnail blurring. Its listing describes a paid extension with a free trial.
 - **Spoiler Slayer [5]:** an open-source TV and movie spoiler blocker with shared lists, custom filters, and reveal controls. The team may study how it hides content but will not reuse its code.
 
-StopSpoiling is different because it is schedule-aware, unlocks one game at a time, is free and open source, and is planned to collect no browsing data. These are planned features, not claims that other blockers could never do the same. No code from closed-source products will be used.
+StopSpoiling is different because it is schedule-aware, unlocks one game at a time, is free and open source, and collects no browsing data. A check on every pull request makes sure the built extension can only reach the schedule file. This describes StopSpoiling's approach, not a claim that other blockers could never do the same. No code from closed-source products will be used.
 
 **References**
 

@@ -44,7 +44,7 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 
 | ID | Check | Owner | How |
 | --- | --- | --- | --- |
-| REQ-2.1 | Mark a game watched, then unwatched, from the popup. The choice survives closing the popup and restarting Chrome. | #31 | Manual |
+| REQ-2.1 | Mark a game watched, then unwatched, from the popup. The choice survives closing the popup and restarting Chrome. | #31 | `dashboard.test.tsx`, then by hand for the Chrome restart |
 | REQ-2.2 | With two ESPN tabs open, mark a game watched. Its score shows in both tabs without a reload. Other protected games stay blurred. | #31, #33 | Manual |
 | REQ-2.3 | Mark it unwatched. Both tabs blur it again without a reload. | #31, #33 | Manual |
 

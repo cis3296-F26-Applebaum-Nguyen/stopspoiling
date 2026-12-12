@@ -19,6 +19,27 @@ import { storage } from 'wxt/utils/storage';
 //   local: cached schedule, refresh status, watched game IDs
 // Reads never throw: missing or bad values come back as defaults.
 
+// ---- one-at-a-time updates (#51) ----
+// The list helpers below read a list, change it and write it back. Two overlapping
+// calls (two fast clicks, or the popup and the worker together) could each read the
+// old list, and the second write would drop the first change. withLock() runs them
+// in turn, one lock per stored list. Idea and first version by Daniel in #47.
+//
+// navigator.locks covers every extension page and the background worker (same origin).
+// Without it (some test setups) a promise queue covers calls from this one page.
+// Content scripts run in the web page's origin, so their locks don't reach the popup's.
+
+const fallbackQueues = new Map<string, Promise<unknown>>();
+
+async function withLock<T>(name: string, update: () => Promise<T>): Promise<T> {
+  const lockName = `stopspoiling:${name}`;
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (locks) return await locks.request(lockName, update);
+  const run = (fallbackQueues.get(lockName) ?? Promise.resolve()).then(update);
+  fallbackQueues.set(lockName, run.catch(() => {}));
+  return await run;
+}
+
 // ---- settings (sync) ----
 
 export const favoriteTeamIdsItem = storage.defineItem<string[]>(STORAGE_KEYS.favoriteTeamIds, { fallback: [] });
@@ -67,14 +88,20 @@ export function watchSettings(callback: (settings: Settings) => void): () => voi
   return () => unwatchers.forEach((unwatch) => unwatch());
 }
 
+/** Adds a favorite team. Safe to call several times at once: no change is lost. */
 export async function addFavoriteTeam(teamId: string): Promise<void> {
-  const { favoriteTeamIds } = await getSettings();
-  if (!favoriteTeamIds.includes(teamId)) await updateSettings({ favoriteTeamIds: [...favoriteTeamIds, teamId] });
+  await withLock('favoriteTeamIds', async () => {
+    const { favoriteTeamIds } = await getSettings();
+    if (!favoriteTeamIds.includes(teamId)) await updateSettings({ favoriteTeamIds: [...favoriteTeamIds, teamId] });
+  });
 }
 
+/** Removes a favorite team. Safe to call several times at once: no change is lost. */
 export async function removeFavoriteTeam(teamId: string): Promise<void> {
-  const { favoriteTeamIds } = await getSettings();
-  await updateSettings({ favoriteTeamIds: favoriteTeamIds.filter((id) => id !== teamId) });
+  await withLock('favoriteTeamIds', async () => {
+    const { favoriteTeamIds } = await getSettings();
+    await updateSettings({ favoriteTeamIds: favoriteTeamIds.filter((id) => id !== teamId) });
+  });
 }
 
 // ---- watched games (local) ----
@@ -85,11 +112,16 @@ export async function getWatchedGameIds(): Promise<string[]> {
   return cleanGameIds(await watchedGameIdsItem.getValue());
 }
 
-/** Marks a game watched (true) or unwatched (false). Other watched games are kept. */
+/**
+ * Marks a game watched (true) or unwatched (false). Other watched games are kept.
+ * Safe to call several times at once: no change is lost.
+ */
 export async function setGameWatched(gameId: string, watched: boolean): Promise<void> {
-  const current = await getWatchedGameIds();
-  const next = watched ? [...current, gameId] : current.filter((id) => id !== gameId);
-  await watchedGameIdsItem.setValue(cleanGameIds(next));
+  await withLock('watchedGameIds', async () => {
+    const current = await getWatchedGameIds();
+    const next = watched ? [...current, gameId] : current.filter((id) => id !== gameId);
+    await watchedGameIdsItem.setValue(cleanGameIds(next));
+  });
 }
 
 // ---- cached schedule and refresh status (local) ----

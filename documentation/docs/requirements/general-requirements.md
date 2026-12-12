@@ -12,14 +12,15 @@ This page documents the general requirements for the StopSpoiling project.
 | --- | --- |
 | Language | TypeScript for the extension, the schedule updater, and shared types |
 | Extension platform | Chrome Extensions, Manifest V3 (content scripts, background service worker, `chrome.storage`, `chrome.alarms`) |
-| Popup | React, built with Vite |
+| Extension framework | WXT, which builds the popup, content script and background worker |
+| Popup | React |
 | Package manager | Yarn Classic 1.22.22, using workspaces |
 | Runtime | Node.js (see [DEVELOPMENT.md](https://github.com/cis3296-F26-Applebaum-Nguyen/stopspoiling/blob/main/DEVELOPMENT.md) for the required version) |
 | Schedule updater | Node.js, run on a schedule by GitHub Actions |
 | Schedule hosting | GitHub Pages (`schedule.json`) |
-| Data validation | Zod, for checking the shared game format |
+| Data checks | Hand-written checks in `@stopspoiling/shared` for the schedule and saved settings |
 | Sports data | TheSportsDB API (NBA schedule) |
-| Testing | Vitest (unit tests), GitHub Actions (runs tests on pull requests) |
+| Testing | Vitest (unit and feature tests), `yarn check:extension` (privacy and permissions check of the built extension), GitHub Actions (type-checks, tests and builds every pull request) |
 | Documentation | Docusaurus, published to GitHub Pages |
 
 ## Platform Compatibility
@@ -32,7 +33,7 @@ This page documents the general requirements for the StopSpoiling project.
 
 ## Legal and Regulatory Standards
 
-- **Privacy:** pages are checked inside the user's browser. The extension must not collect or send browsing history, page content, or personal data to the team or anyone else. The only planned network request is downloading `schedule.json` from GitHub Pages.
+- **Privacy:** pages are checked inside the user's browser. The extension must not collect or send browsing history, page content, or personal data to the team or anyone else. The only network request is downloading `schedule.json` from GitHub Pages. `yarn check:extension` checks this on every pull request: the built extension may only use the `storage` and `alarms` permissions and may only reach the GitHub Pages schedule.
 - **Data provider terms:** the team must follow TheSportsDB's terms of use and rate limits, and give credit to it if its terms ask for it.
 - **API keys:** keys are stored only in GitHub Actions secrets. They must never be committed to the repo or included in the extension.
 - **Chrome Web Store:** a Chrome Web Store developer account is only needed if the team publishes the extension. If it is published, it must follow the Chrome Web Store developer program policies, including asking only for the permissions it needs.
