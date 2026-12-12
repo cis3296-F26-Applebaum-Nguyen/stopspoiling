@@ -1,0 +1,667 @@
+{
+  "events": [
+    {
+      "id": "401937107",
+      "date": "2026-12-11T00:00Z",
+      "name": "New York Knicks at Charlotte Hornets",
+      "shortName": "NY @ CHA",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937107",
+          "date": "2026-12-11T00:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "30",
+              "homeAway": "home",
+              "winner": false,
+              "score": "103",
+              "team": {
+                "id": "30",
+                "abbreviation": "CHA",
+                "displayName": "Charlotte Hornets",
+                "shortDisplayName": "Hornets",
+                "location": "Charlotte",
+                "name": "Hornets"
+              }
+            },
+            {
+              "id": "18",
+              "homeAway": "away",
+              "winner": true,
+              "score": "114",
+              "team": {
+                "id": "18",
+                "abbreviation": "NY",
+                "displayName": "New York Knicks",
+                "shortDisplayName": "Knicks",
+                "location": "New York",
+                "name": "Knicks"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937108",
+      "date": "2026-12-11T00:00Z",
+      "name": "Chicago Bulls at Orlando Magic",
+      "shortName": "CHI @ ORL",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937108",
+          "date": "2026-12-11T00:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "19",
+              "homeAway": "home",
+              "winner": false,
+              "score": "101",
+              "team": {
+                "id": "19",
+                "abbreviation": "ORL",
+                "displayName": "Orlando Magic",
+                "shortDisplayName": "Magic",
+                "location": "Orlando",
+                "name": "Magic"
+              }
+            },
+            {
+              "id": "4",
+              "homeAway": "away",
+              "winner": true,
+              "score": "106",
+              "team": {
+                "id": "4",
+                "abbreviation": "CHI",
+                "displayName": "Chicago Bulls",
+                "shortDisplayName": "Bulls",
+                "location": "Chicago",
+                "name": "Bulls"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937109",
+      "date": "2026-12-11T00:00Z",
+      "name": "Indiana Pacers at Washington Wizards",
+      "shortName": "IND @ WSH",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937109",
+          "date": "2026-12-11T00:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "27",
+              "homeAway": "home",
+              "winner": true,
+              "score": "106",
+              "team": {
+                "id": "27",
+                "abbreviation": "WSH",
+                "displayName": "Washington Wizards",
+                "shortDisplayName": "Wizards",
+                "location": "Washington",
+                "name": "Wizards"
+              }
+            },
+            {
+              "id": "11",
+              "homeAway": "away",
+              "winner": false,
+              "score": "105",
+              "team": {
+                "id": "11",
+                "abbreviation": "IND",
+                "displayName": "Indiana Pacers",
+                "shortDisplayName": "Pacers",
+                "location": "Indiana",
+                "name": "Pacers"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401938680",
+      "date": "2026-12-11T00:00Z",
+      "name": "Detroit Pistons at Philadelphia 76ers",
+      "shortName": "DET @ PHI",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401938680",
+          "date": "2026-12-11T00:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "20",
+              "homeAway": "home",
+              "winner": false,
+              "score": "93",
+              "team": {
+                "id": "20",
+                "abbreviation": "PHI",
+                "displayName": "Philadelphia 76ers",
+                "shortDisplayName": "76ers",
+                "location": "Philadelphia",
+                "name": "76ers"
+              }
+            },
+            {
+              "id": "8",
+              "homeAway": "away",
+              "winner": true,
+              "score": "110",
+              "team": {
+                "id": "8",
+                "abbreviation": "DET",
+                "displayName": "Detroit Pistons",
+                "shortDisplayName": "Pistons",
+                "location": "Detroit",
+                "name": "Pistons"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937110",
+      "date": "2026-12-11T00:30Z",
+      "name": "New Orleans Pelicans at Brooklyn Nets",
+      "shortName": "NO @ BKN",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final/OT"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937110",
+          "date": "2026-12-11T00:30Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "17",
+              "homeAway": "home",
+              "winner": true,
+              "score": "121",
+              "team": {
+                "id": "17",
+                "abbreviation": "BKN",
+                "displayName": "Brooklyn Nets",
+                "shortDisplayName": "Nets",
+                "location": "Brooklyn",
+                "name": "Nets"
+              }
+            },
+            {
+              "id": "3",
+              "homeAway": "away",
+              "winner": false,
+              "score": "116",
+              "team": {
+                "id": "3",
+                "abbreviation": "NO",
+                "displayName": "New Orleans Pelicans",
+                "shortDisplayName": "Pelicans",
+                "location": "New Orleans",
+                "name": "Pelicans"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937111",
+      "date": "2026-12-11T00:30Z",
+      "name": "Cleveland Cavaliers at Miami Heat",
+      "shortName": "CLE @ MIA",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937111",
+          "date": "2026-12-11T00:30Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "14",
+              "homeAway": "home",
+              "winner": true,
+              "score": "139",
+              "team": {
+                "id": "14",
+                "abbreviation": "MIA",
+                "displayName": "Miami Heat",
+                "shortDisplayName": "Heat",
+                "location": "Miami",
+                "name": "Heat"
+              }
+            },
+            {
+              "id": "5",
+              "homeAway": "away",
+              "winner": false,
+              "score": "89",
+              "team": {
+                "id": "5",
+                "abbreviation": "CLE",
+                "displayName": "Cleveland Cavaliers",
+                "shortDisplayName": "Cavaliers",
+                "location": "Cleveland",
+                "name": "Cavaliers"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937112",
+      "date": "2026-12-11T01:00Z",
+      "name": "Toronto Raptors at Milwaukee Bucks",
+      "shortName": "TOR @ MIL",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937112",
+          "date": "2026-12-11T01:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "15",
+              "homeAway": "home",
+              "winner": false,
+              "score": "119",
+              "team": {
+                "id": "15",
+                "abbreviation": "MIL",
+                "displayName": "Milwaukee Bucks",
+                "shortDisplayName": "Bucks",
+                "location": "Milwaukee",
+                "name": "Bucks"
+              }
+            },
+            {
+              "id": "28",
+              "homeAway": "away",
+              "winner": true,
+              "score": "130",
+              "team": {
+                "id": "28",
+                "abbreviation": "TOR",
+                "displayName": "Toronto Raptors",
+                "shortDisplayName": "Raptors",
+                "location": "Toronto",
+                "name": "Raptors"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401938765",
+      "date": "2026-12-11T01:00Z",
+      "name": "Portland Trail Blazers at Dallas Mavericks",
+      "shortName": "POR @ DAL",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401938765",
+          "date": "2026-12-11T01:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "6",
+              "homeAway": "home",
+              "winner": true,
+              "score": "129",
+              "team": {
+                "id": "6",
+                "abbreviation": "DAL",
+                "displayName": "Dallas Mavericks",
+                "shortDisplayName": "Mavericks",
+                "location": "Dallas",
+                "name": "Mavericks"
+              }
+            },
+            {
+              "id": "22",
+              "homeAway": "away",
+              "winner": false,
+              "score": "95",
+              "team": {
+                "id": "22",
+                "abbreviation": "POR",
+                "displayName": "Portland Trail Blazers",
+                "shortDisplayName": "Trail Blazers",
+                "location": "Portland",
+                "name": "Trail Blazers"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937113",
+      "date": "2026-12-11T02:00Z",
+      "name": "Oklahoma City Thunder at Phoenix Suns",
+      "shortName": "OKC @ PHX",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937113",
+          "date": "2026-12-11T02:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "21",
+              "homeAway": "home",
+              "winner": false,
+              "score": "104",
+              "team": {
+                "id": "21",
+                "abbreviation": "PHX",
+                "displayName": "Phoenix Suns",
+                "shortDisplayName": "Suns",
+                "location": "Phoenix",
+                "name": "Suns"
+              }
+            },
+            {
+              "id": "25",
+              "homeAway": "away",
+              "winner": true,
+              "score": "123",
+              "team": {
+                "id": "25",
+                "abbreviation": "OKC",
+                "displayName": "Oklahoma City Thunder",
+                "shortDisplayName": "Thunder",
+                "location": "Oklahoma City",
+                "name": "Thunder"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937114",
+      "date": "2026-12-11T03:00Z",
+      "name": "Denver Nuggets at Golden State Warriors",
+      "shortName": "DEN @ GS",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937114",
+          "date": "2026-12-11T03:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "9",
+              "homeAway": "home",
+              "winner": true,
+              "score": "142",
+              "team": {
+                "id": "9",
+                "abbreviation": "GS",
+                "displayName": "Golden State Warriors",
+                "shortDisplayName": "Warriors",
+                "location": "Golden State",
+                "name": "Warriors"
+              }
+            },
+            {
+              "id": "7",
+              "homeAway": "away",
+              "winner": false,
+              "score": "117",
+              "team": {
+                "id": "7",
+                "abbreviation": "DEN",
+                "displayName": "Denver Nuggets",
+                "shortDisplayName": "Nuggets",
+                "location": "Denver",
+                "name": "Nuggets"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937115",
+      "date": "2026-12-11T03:00Z",
+      "name": "Utah Jazz at Los Angeles Lakers",
+      "shortName": "UTAH @ LAL",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937115",
+          "date": "2026-12-11T03:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "13",
+              "homeAway": "home",
+              "winner": false,
+              "score": "119",
+              "team": {
+                "id": "13",
+                "abbreviation": "LAL",
+                "displayName": "Los Angeles Lakers",
+                "shortDisplayName": "Lakers",
+                "location": "Los Angeles",
+                "name": "Lakers"
+              }
+            },
+            {
+              "id": "26",
+              "homeAway": "away",
+              "winner": true,
+              "score": "120",
+              "team": {
+                "id": "26",
+                "abbreviation": "UTAH",
+                "displayName": "Utah Jazz",
+                "shortDisplayName": "Jazz",
+                "location": "Utah",
+                "name": "Jazz"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937116",
+      "date": "2026-12-11T03:00Z",
+      "name": "Minnesota Timberwolves at Sacramento Kings",
+      "shortName": "MIN @ SAC",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937116",
+          "date": "2026-12-11T03:00Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "23",
+              "homeAway": "home",
+              "winner": true,
+              "score": "109",
+              "team": {
+                "id": "23",
+                "abbreviation": "SAC",
+                "displayName": "Sacramento Kings",
+                "shortDisplayName": "Kings",
+                "location": "Sacramento",
+                "name": "Kings"
+              }
+            },
+            {
+              "id": "16",
+              "homeAway": "away",
+              "winner": false,
+              "score": "106",
+              "team": {
+                "id": "16",
+                "abbreviation": "MIN",
+                "displayName": "Minnesota Timberwolves",
+                "shortDisplayName": "Timberwolves",
+                "location": "Minnesota",
+                "name": "Timberwolves"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401937117",
+      "date": "2026-12-11T03:30Z",
+      "name": "Houston Rockets at LA Clippers",
+      "shortName": "HOU @ LAC",
+      "status": {
+        "type": {
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "detail": "Final"
+        }
+      },
+      "competitions": [
+        {
+          "id": "401937117",
+          "date": "2026-12-11T03:30Z",
+          "timeValid": true,
+          "competitors": [
+            {
+              "id": "12",
+              "homeAway": "home",
+              "winner": false,
+              "score": "113",
+              "team": {
+                "id": "12",
+                "abbreviation": "LAC",
+                "displayName": "LA Clippers",
+                "shortDisplayName": "Clippers",
+                "location": "LA",
+                "name": "Clippers"
+              }
+            },
+            {
+              "id": "10",
+              "homeAway": "away",
+              "winner": true,
+              "score": "127",
+              "team": {
+                "id": "10",
+                "abbreviation": "HOU",
+                "displayName": "Houston Rockets",
+                "shortDisplayName": "Rockets",
+                "location": "Houston",
+                "name": "Rockets"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
