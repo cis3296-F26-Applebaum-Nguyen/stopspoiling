@@ -111,6 +111,7 @@ yarn check:extension "$verify_dir/extension"
 shasum -a 256 apps/extension/.output/*-chrome.zip
 
 npm install --prefix "$verify_dir/tools" playwright@1.58.2
+export PLAYWRIGHT_BROWSERS_PATH="$verify_dir/browsers"
 "$verify_dir/tools/node_modules/.bin/playwright" install chromium --no-shell
 node scripts/verify-mvp-browser.mjs \
   "$verify_dir/extension" "$verify_dir/tools/node_modules/playwright/index.mjs"

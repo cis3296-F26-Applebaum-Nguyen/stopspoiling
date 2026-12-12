@@ -9,7 +9,9 @@
 - `yarn zip` produced `apps/extension/.output/stopspoilingextension-0.0.0-chrome.zip`.
   The extracted files matched the production build, passed the extension
   privacy check, and loaded in a clean browser profile. Rebuilding produced
-  the same archive SHA-256, `2866f2d09c40409700982ad4e715ea291188cd5495e24128c8ab84a374281454`.
+  the same archive SHA-256 under Node 22.22.3,
+  `09d025ad321421c2c2eea39922096242d9b3bea59352d43c9a816f6aa0933e95`.
+  Node 26 produced different ZIP bytes with identical extracted files.
 
 ## Browser checks
 
@@ -19,7 +21,7 @@
 | Pause, reveal, and protection window | Site and global pause/resume updated both tabs. Keyboard reveal required confirmation, stayed local to one score and tab, and cleared after reload. Changing the window updated existing tabs. |
 | Unreachable schedule and restart | An empty cache showed **Spoilers Ahead!**. Failed refresh with a good cache preserved protection. Team selection, watched state, and the three-hour alarm survived a browser restart. |
 | Permissions, storage, and requests | The build requested `storage` and `alarms`, used ESPN-only content scripts, and allowed the GitHub Pages schedule host. The exercised flows stored only schedule data, refresh metadata, settings, and watched game IDs. Observed extension HTTP requests were for `schedule.json` and carried no cookies or referrer. |
-| Published feed and live ESPN | The real extension refreshed 23 games from the published feed generated at `2026-12-12T23:25:26Z`. Two matching score elements blurred on the live NBA scoreboard. Marking the game watched and unwatched updated both live tabs. |
+| Published feed and live ESPN | The real extension refreshed 23 games from the published feed generated at `2026-12-12T23:25:26Z`. Two matching score elements blurred on the live NBA scoreboard. Watched and unwatched changes updated both live tabs. |
 
 ## Before release
 
