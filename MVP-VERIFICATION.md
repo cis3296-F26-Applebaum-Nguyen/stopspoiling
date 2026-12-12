@@ -1,0 +1,37 @@
+# MVP verification for #37
+
+## December 12 baseline
+
+- Source commit `924dc423d945f523215870e06107216273b9bde6` from `main`.
+- macOS arm64, Node 22.22.3, Yarn 1.22.22, Chrome for Testing 145.0.7632.6.
+- Typecheck, workspace tests, production build, and extension privacy check
+  passed. The workspace suite ran 231 passing tests and skipped one extension test.
+- `yarn zip` produced `apps/extension/.output/stopspoilingextension-0.0.0-chrome.zip`.
+  The extracted files matched the production build, passed the extension
+  privacy check, and loaded in a clean browser profile. Rebuilding produced
+  the same archive SHA-256, `2866f2d09c40409700982ad4e715ea291188cd5495e24128c8ab84a374281454`.
+
+## Browser checks
+
+| Check | Result |
+| --- | --- |
+| Controlled scoreboard and schedule | Selecting a team hid both scores. Mark watched and mark unwatched updated both tabs. New scoreboard content was picked up. No fixture scores appeared in the popup. |
+| Pause, reveal, and protection window | Site and global pause/resume updated both tabs. Keyboard reveal required confirmation, stayed local to one score and tab, and cleared after reload. Changing the window updated existing tabs. |
+| Unreachable schedule and restart | An empty cache showed **Spoilers Ahead!**. Failed refresh with a good cache preserved protection. Team selection, watched state, and the three-hour alarm survived a browser restart. |
+| Permissions, storage, and requests | The build requested `storage` and `alarms`, used ESPN-only content scripts, and allowed the GitHub Pages schedule host. The exercised flows stored only schedule data, refresh metadata, settings, and watched game IDs. Observed extension HTTP requests were for `schedule.json` and carried no cookies or referrer. |
+| Published feed and live ESPN | The real extension refreshed 23 games from the published feed generated at `2026-12-12T23:25:26Z`. Two matching score elements blurred on the live NBA scoreboard. Marking the game watched and unwatched updated both live tabs. |
+
+## Before release
+
+- Rerun the full checklist on integrated `main` after #54 lands. Attach the
+  cold-load and scrolling evidence from #36. The browser check above verifies
+  eventual protection after DOM insertion and cannot determine first paint.
+- Recheck live scoreboard coverage after the ESPN schedule source in #58 is
+  published. The observed TheSportsDB feed contained 23 games, and the dated
+  December 11 scoreboard probe did not demonstrate a protected match. Avoid
+  inferring broader coverage from the single successful live match.
+- The ESPN adapter documentation identifies NBA game pages as a follow-up to
+  #53. The current checklist includes game pages in REQ-1.3. Confirm launch
+  scope with the feature owner before marking that row complete.
+- Record the final commit, browser version, live test results, known limitations,
+  and verified ZIP location. The baseline archive is for integration testing.
