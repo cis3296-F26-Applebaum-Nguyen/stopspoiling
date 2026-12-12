@@ -14,7 +14,7 @@ Other ways to avoid spoilers have gaps. Staying offline is hard to do for a whol
 
 ## Project Abstract
 
-StopSpoiling is a free, open-source Chrome extension for NBA fans who watch games after they happen. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
+StopSpoiling is a free, open-source Chrome extension for NBA fans who watch games after they happen. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Mark watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
 ## Top-Level Requirements
 
@@ -22,7 +22,7 @@ StopSpoiling is a free, open-source Chrome extension for NBA fans who watch game
 - See each team's previous and next game in the popup, and whether that game is blurred or watched.
 - Browse ESPN.com with scores for unwatched games blurred.
 - Click a blurred score and confirm to reveal just that one score. It is blurred again when the page reloads.
-- Click **Watched** to unlock one game at a time, or **Unwatched** to blur it again.
+- Click **Mark watched** to unlock one game at a time, or **Mark unwatched** to blur it again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.
 - Refresh the schedule by hand with a refresh button.

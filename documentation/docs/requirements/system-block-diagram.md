@@ -33,7 +33,7 @@ flowchart TD
 | React Popup | Shows the watch-list dashboard and lets users manage teams, watched games, the no-spoiler window and pausing | React and TypeScript |
 | Content Script | Runs on ESPN.com, finds scores, blurs them, and handles click-to-reveal | TypeScript, CSS and `MutationObserver` |
 | Matching Engine | Decides whether a piece of page text is a spoiler for a protected game | Pure TypeScript |
-| Shared Types | Keeps the game and storage formats consistent across the project | TypeScript and Zod |
+| Shared Types | Keeps the game and storage formats consistent across the project | TypeScript |
 
 ## React Popup
 

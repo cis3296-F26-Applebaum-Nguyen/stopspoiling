@@ -8,9 +8,9 @@ A Google Chrome extension that hides NBA scores on ESPN.com until the user has w
 
 ## Project Abstract
 
-The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
+The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Mark watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
-> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games **Watched** or **Unwatched**, pause protection, change the no-spoiler window, and refresh the schedule. Blurring scores on ESPN.com is still being finished, so scores are not blurred yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
+> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games **Watched** or **Unwatched**, pause protection, change the no-spoiler window, and refresh the schedule. On ESPN.com, scores for protected games are blurred on the NBA scoreboard and in the score strip at the top of the page, and you can click a blurred score to reveal it. NBA game pages are not covered yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
 
 ## High-Level Requirements
 
@@ -31,7 +31,7 @@ For example:
 1. Jordan follows the Philadelphia 76ers. She opens the StopSpoiling popup and adds the 76ers to her Watch List.
 2. On game night, the popup shows tonight's 76ers game as their next game. She's at work, so she plans to watch the replay later.
 3. On her break she opens ESPN.com. The score for that game is blurred.
-4. At home she watches the replay. When it ends, she opens the popup and clicks **Watched** next to the game.
+4. At home she watches the replay. When it ends, she opens the popup and clicks **Mark watched** next to the game.
 5. Scores for that 76ers game now show normally. Any other game she follows that she hasn't watched yet stays hidden.
 
 ## Conceptual Design
