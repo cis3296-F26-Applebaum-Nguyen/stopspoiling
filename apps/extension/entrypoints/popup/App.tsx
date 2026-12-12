@@ -3,7 +3,7 @@
  * Shows each favorite team's previous and next game and whether it is blurred.
  * It never shows scores, winners or result text.
  */
-import { addFavoriteTeam, removeFavoriteTeam } from '@/lib/extension-storage';
+import { addFavoriteTeam, removeFavoriteTeam, setGameWatched } from '@/lib/extension-storage';
 import ProtectionControls from './ProtectionControls';
 import RefreshStatus from './RefreshStatus';
 import TeamCard from './TeamCard';
@@ -61,6 +61,7 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
                   now={now}
                   windowHours={settings.spoilerWindowHours}
                   onRemove={(id) => void removeFavoriteTeam(id)}
+                  onSetWatched={setGameWatched}
                 />
               ))}
             </ul>

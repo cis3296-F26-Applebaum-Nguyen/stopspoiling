@@ -154,6 +154,24 @@ select:focus-visible {
   opacity: 0.7;
 }
 
+/* Watched / Unwatched (#31) */
+.game-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.watched-button {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.watched-error {
+  font-size: 12px;
+  color: #b91c1c;
+}
+
 /* Messages */
 .empty {
   margin: 4px 0;
