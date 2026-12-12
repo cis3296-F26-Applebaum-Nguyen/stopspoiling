@@ -3,12 +3,21 @@ name: Deploy Docs
 on:
   push:
     branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only the newest docs deploy matters, so an older one still waiting can be dropped.
+# Schedule updates use their own group; scripts/publish-gh-pages.sh keeps the two from
+# overwriting each other (#35).
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
@@ -23,16 +32,21 @@ jobs:
       - name: Install dependencies
         working-directory: documentation
         run: yarn install --frozen-lockfile
-      - name: Deploy to GitHub Pages
+      - name: Build docs
         working-directory: documentation
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORG_NAME: ${{ github.repository_owner }}
           PROJECT_NAME: ${{ github.event.repository.name }}
-          GIT_USER: github-actions[bot]
-          GIT_PASS: ${{ secrets.GITHUB_TOKEN }}
+        run: yarn build
+      # `docusaurus deploy` wipes gh-pages and force-pushes, which would delete schedule.json.
+      # This script replaces only the docs and keeps the published schedule.
+      - name: Publish to gh-pages (keeps schedule.json)
+        run: bash scripts/publish-gh-pages.sh docs documentation/build
+      - name: Check that schedule.json survived
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git ls-remote --exit-code --heads origin gh-pages || git push origin HEAD:gh-pages
-          yarn deploy
+          git fetch --quiet --depth=1 origin gh-pages
+          if git cat-file -e FETCH_HEAD:schedule.json 2>/dev/null; then
+            echo "schedule.json is still on gh-pages."
+          else
+            echo "::warning::No schedule.json on gh-pages yet. Run the 'Update schedule' workflow once."
+          fi
