@@ -9,6 +9,8 @@ on:
     # 2.1 s apart, well under TheSportsDB's limit of 30 requests per minute.
     - cron: "17 * * * *"
   workflow_dispatch:
+  push:
+    branches: [feature/35-publish-schedule]
 
 permissions:
   contents: write
