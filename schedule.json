@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-12T00:20:01Z",
+  "generatedAt": "2026-12-12T17:25:24Z",
   "games": [
     {
       "id": "tsdb:2633729",
@@ -184,7 +184,7 @@
       "league": "NBA",
       "homeTeamId": "nba-mia",
       "awayTeamId": "nba-lac",
-      "startTimeUtc": "2026-12-19T00:00:00Z",
+      "startTimeUtc": "2026-12-19T01:00:00Z",
       "status": "scheduled"
     }
   ]
