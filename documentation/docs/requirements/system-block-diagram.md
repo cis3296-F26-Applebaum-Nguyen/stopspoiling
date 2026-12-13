@@ -86,7 +86,7 @@ If a download fails or the file is invalid, the worker keeps the last good copy,
 ## Schedule Flow
 
 1. GitHub Actions runs the Node.js schedule updater.
-2. The updater requests NBA games from ESPN's public scoreboard feed, one request per day, from 3 days back to 7 days ahead. It keeps only each game's id, teams, start time and status, never the score.
+2. The updater requests NBA games from ESPN's public scoreboard feed, one request per calendar day. The GitHub Actions variables `SCHEDULE_RECENT_DAYS` and `SCHEDULE_UPCOMING_DAYS` currently set the window to 7 days before today through 7 days after today. It keeps only each game's id, teams, start time and status, never the score.
 3. Each game is converted into the shared game format.
 4. The updater validates and publishes `schedule.json` through GitHub Pages.
 5. The background service worker downloads the schedule every three hours.
