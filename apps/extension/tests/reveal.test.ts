@@ -168,3 +168,21 @@ describe('reveal a whole game (#60)', () => {
     expect(['q1', 'q2', 't1', 't2', 'strip', 'other'].every(isBlurred)).toBe(true);
   });
 });
+
+describe('reveal brings back the winner arrow (#60)', () => {
+  it("shows the same game's hidden arrow, but not another game's", async () => {
+    document.body.innerHTML = `
+      <div data-ss-blurred data-ss-game-id="espn:1" id="score">136</div>
+      <svg data-ss-hidden data-ss-game-id="espn:1" id="arrow"></svg>
+      <svg data-ss-hidden data-ss-game-id="espn:2" id="other-arrow"></svg>`;
+    uninstall();
+    uninstall = installReveal(document, { confirm: () => true });
+
+    el('score').click();
+    await flush();
+
+    expect(el('arrow').hasAttribute('data-ss-hidden')).toBe(false);
+    expect(el('arrow').hasAttribute('data-ss-revealed')).toBe(true);
+    expect(el('other-arrow').hasAttribute('data-ss-hidden')).toBe(true);
+  });
+});

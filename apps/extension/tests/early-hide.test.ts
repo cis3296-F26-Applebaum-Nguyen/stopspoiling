@@ -234,3 +234,25 @@ describe('early hiding of quarter scores (#60)', () => {
     expect(score('bos-q1').hasAttribute('data-ss-blurred')).toBe(true);
   });
 });
+
+describe('early hiding of the winner arrow (#60)', () => {
+  it('hides the winner arrow until checked, then keeps it hidden for a protected game', () => {
+    document.body.innerHTML = `
+      <section class="Scoreboard" data-game-date="2026-12-07">
+        <ul>
+          <li><div class="ScoreCell__TeamName">76ers</div><div class="ScoreCell__Score">112</div></li>
+          <li>
+            <div class="ScoreCell__TeamName">Celtics</div><div class="ScoreCell__Score">108</div>
+            <svg class="ScoreboardScoreCell__WinnerIcon" id="arrow"></svg>
+          </li>
+        </ul>
+      </section>`;
+
+    expect(isHidden('arrow')).toBe(true);
+
+    scan();
+
+    expect(isHidden('arrow')).toBe(false);
+    expect(score('arrow').hasAttribute('data-ss-hidden')).toBe(true);
+  });
+});

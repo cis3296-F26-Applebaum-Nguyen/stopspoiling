@@ -7,7 +7,7 @@ import {
   observeEspnChanges,
   readEspnGameBlock,
 } from '@/lib/sites/espn';
-import { prepareBlurred } from '@/lib/reveal';
+import { prepareBlurred, PROVISIONAL_BLUR_CSS } from '@/lib/reveal';
 import type { Schedule, Settings } from '@stopspoiling/shared';
 
 const SCOREBOARD_FIXTURE = `
@@ -558,5 +558,84 @@ describe('ESPN quarter scores (#60)', () => {
     expect(same.hasAttribute('data-ss-blurred')).toBe(false);
     expect(reused.hasAttribute('data-ss-blurred')).toBe(true);
     expect(reused.hasAttribute('data-ss-revealed')).toBe(false);
+  });
+});
+
+describe('ESPN winner hints (#60)', () => {
+  // Shaped like the live scoreboard after Bucks @ Grizzlies went final on Dec 12, 2026.
+  const FINAL_FIXTURE = `
+    <section class="Scoreboard" id="final" data-game-date="2026-12-07">
+      <ul>
+        <li class="ScoreboardScoreCell__Item ScoreboardScoreCell__Item--loser">
+          <div class="ScoreCell__TeamName">Celtics</div>
+          <div class="ScoreboardScoreCell__Value" id="bos-q1">21</div>
+          <div class="ScoreCell__Score" id="bos-total">103</div>
+        </li>
+        <li class="ScoreboardScoreCell__Item ScoreboardScoreCell__Item--winner">
+          <div class="ScoreCell__TeamName">76ers</div>
+          <div class="ScoreboardScoreCell__Value" id="phi-q1">28</div>
+          <div class="ScoreCell__Score" id="phi-total">136</div>
+          <svg class="ScoreboardScoreCell__WinnerIcon icon__svg" id="arrow"><use></use></svg>
+        </li>
+      </ul>
+    </section>
+    <div class="ScoreCell ScoreCell--post" data-game-date="2026-12-07">
+      <ul>
+        <li class="ScoreCell__Item--loser">
+          <div class="ScoreCell__TeamName">BOS</div>
+          <div class="ScoreCell__Score">103</div>
+        </li>
+        <li class="ScoreCell__Item--winner">
+          <div class="ScoreCell__TeamName">PHI</div>
+          <div class="ScoreCell__Score">136</div>
+          <svg class="ScoreCell__WinnerIcon icon__svg" id="strip-arrow"><use></use></svg>
+        </li>
+      </ul>
+    </div>
+  `;
+
+  const arrow = () => document.getElementById('arrow')!;
+
+  beforeEach(() => {
+    document.body.innerHTML = FINAL_FIXTURE;
+  });
+
+  it('hides the winner arrow on the scoreboard and in the score strip', () => {
+    expect(apply()).toBe(2);
+
+    expect(arrow().hasAttribute('data-ss-hidden')).toBe(true);
+    expect(arrow().getAttribute('data-ss-game-id')).toBe('espn:401');
+    expect(document.getElementById('strip-arrow')?.hasAttribute('data-ss-hidden')).toBe(true);
+    // The arrow is hidden, not turned into a blurred score button.
+    expect(arrow().hasAttribute('data-ss-blurred')).toBe(false);
+  });
+
+  it('shows the winner arrow again when the game is marked watched', () => {
+    apply();
+    apply({ watchedGameIds: ['espn:401'] });
+
+    expect(arrow().hasAttribute('data-ss-hidden')).toBe(false);
+    expect(arrow().hasAttribute('data-ss-game-id')).toBe(false);
+  });
+
+  it('gives every blurred score the same color, so a grayed-out loser does not show through', () => {
+    const style = document.createElement('style');
+    style.textContent = `
+      .ScoreboardScoreCell__Item--loser .ScoreCell__Score,
+      .ScoreboardScoreCell__Item--loser .ScoreboardScoreCell__Value { color: rgb(108, 109, 111); }
+      .ScoreCell__Score, .ScoreboardScoreCell__Value { color: rgb(0, 0, 0); }
+      ${PROVISIONAL_BLUR_CSS}
+    `;
+    document.head.append(style);
+    try {
+      apply();
+
+      const colors = ['bos-total', 'phi-total', 'bos-q1', 'phi-q1'].map(
+        (id) => getComputedStyle(document.getElementById(id)!).color,
+      );
+      expect(new Set(colors).size).toBe(1);
+    } finally {
+      style.remove();
+    }
   });
 });
