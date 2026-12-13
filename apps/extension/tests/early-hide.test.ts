@@ -178,3 +178,81 @@ describe('early score hiding (#36)', () => {
     expect(phi.hasAttribute('data-ss-blurred')).toBe(false);
   });
 });
+
+describe('early hiding of quarter scores (#60)', () => {
+  const QUARTERS_FIXTURE = `
+    <main id="feed">
+      <section class="Scoreboard" id="protected" data-game-date="2026-12-07">
+        <ul>
+          <li>
+            <div class="ScoreCell__TeamName">76ers</div>
+            <div class="ScoreboardScoreCell__Value" id="phi-q1">30</div>
+            <div class="ScoreCell__Score" id="phi-score">112</div>
+          </li>
+          <li>
+            <div class="ScoreCell__TeamName">Celtics</div>
+            <div class="ScoreboardScoreCell__Value" id="bos-q1">25</div>
+            <div class="ScoreCell__Score" id="bos-score">108</div>
+          </li>
+        </ul>
+      </section>
+      <section class="Scoreboard" id="unprotected">
+        <ul>
+          <li>
+            <div class="ScoreCell__TeamName">Lakers</div>
+            <div class="ScoreboardScoreCell__Value" id="lal-q1">20</div>
+            <div class="ScoreCell__Score" id="lal-score">99</div>
+          </li>
+          <li>
+            <div class="ScoreCell__TeamName">Heat</div>
+            <div class="ScoreboardScoreCell__Value" id="mia-q1">22</div>
+            <div class="ScoreCell__Score" id="mia-score">101</div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  `;
+
+  beforeEach(() => {
+    document.body.innerHTML = QUARTERS_FIXTURE;
+  });
+
+  it('hides quarter scores before state has loaded', () => {
+    for (const id of ['phi-q1', 'bos-q1', 'lal-q1', 'mia-q1']) {
+      expect(isHidden(id)).toBe(true);
+    }
+  });
+
+  it('shows unprotected quarter scores and blurs protected ones once checked', () => {
+    scan();
+
+    expect(isHidden('lal-q1')).toBe(false);
+    expect(score('lal-q1').hasAttribute('data-ss-blurred')).toBe(false);
+
+    expect(isHidden('phi-q1')).toBe(false);
+    expect(score('phi-q1').hasAttribute('data-ss-blurred')).toBe(true);
+    expect(score('bos-q1').hasAttribute('data-ss-blurred')).toBe(true);
+  });
+});
+
+describe('early hiding of the winner arrow (#60)', () => {
+  it('hides the winner arrow until checked, then keeps it hidden for a protected game', () => {
+    document.body.innerHTML = `
+      <section class="Scoreboard" data-game-date="2026-12-07">
+        <ul>
+          <li><div class="ScoreCell__TeamName">76ers</div><div class="ScoreCell__Score">112</div></li>
+          <li>
+            <div class="ScoreCell__TeamName">Celtics</div><div class="ScoreCell__Score">108</div>
+            <svg class="ScoreboardScoreCell__WinnerIcon" id="arrow"></svg>
+          </li>
+        </ul>
+      </section>`;
+
+    expect(isHidden('arrow')).toBe(true);
+
+    scan();
+
+    expect(isHidden('arrow')).toBe(false);
+    expect(score('arrow').hasAttribute('data-ss-hidden')).toBe(true);
+  });
+});

@@ -61,7 +61,7 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 
 | ID | Check | Owner | How |
 | --- | --- | --- | --- |
-| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that score. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
+| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that game's scores (final and quarter scores) on this page. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
 | REQ-4.2 | After a reveal, the game is not marked watched and other tabs stay blurred. Reloading the page blurs it again. | #29 | Manual |
 
 ## Pause (FEAT-5)
@@ -138,5 +138,5 @@ coverage of today's games or prove that a score never flashed.
    add a team with a recent game visible on the scoreboard.
 3. Show that the game is blurred in both tabs. Mark it watched in the popup,
    then unwatched, and show both tabs restore protection.
-4. Reveal one score after confirming. Reload the tab to restore protection,
-   and show that the other tab stayed blurred.
+4. Reveal the game's scores after confirming. Reload the tab to restore
+   protection, and show that the other tab stayed blurred.

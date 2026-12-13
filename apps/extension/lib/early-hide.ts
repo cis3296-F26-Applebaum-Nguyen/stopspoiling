@@ -2,18 +2,27 @@
 //
 // The content script runs at document_start, before storage has loaded, so a
 // score could paint before we know whether to blur it. This CSS hides every
-// ESPN score element until a scan with loaded state has checked it.
+// ESPN score element (quarter scores and the winner arrow included, #60) until
+// a scan with loaded state has checked it.
 // Unprotected scores show as soon as they are checked; protected ones are
 // blurred instead. Paused pages show everything.
 
-import { ESPN_SCORE_SELECTOR } from '@/lib/sites/espn';
+import {
+  ESPN_LINE_SCORE_SELECTOR,
+  ESPN_SCORE_SELECTOR,
+  ESPN_WINNER_ICON_SELECTOR,
+} from '@/lib/sites/espn';
 import { REVEALED_ATTRIBUTE } from '@/lib/reveal';
 
 export const CHECKED_ATTRIBUTE = 'data-ss-checked';
 
+/** Final scores, quarter scores and winner arrows: everything that can give a result away. */
+const HIDE_UNTIL_CHECKED_SELECTOR =
+  `${ESPN_SCORE_SELECTOR}, ${ESPN_LINE_SCORE_SELECTOR}, ${ESPN_WINNER_ICON_SELECTOR}`;
+
 /** Matches score elements that are still waiting to be checked. */
 export const UNCHECKED_SCORE_SELECTOR =
-  `html:not([data-stopspoiling-paused]) :is(${ESPN_SCORE_SELECTOR})` +
+  `html:not([data-stopspoiling-paused]) :is(${HIDE_UNTIL_CHECKED_SELECTOR})` +
   `:not([${CHECKED_ATTRIBUTE}]):not([${REVEALED_ATTRIBUTE}])`;
 
 export const EARLY_HIDE_CSS = `
@@ -37,7 +46,7 @@ export function addEarlyHideStyle(doc: Document = document): void {
  * scan that used loaded state, so nothing shows before it was evaluated.
  */
 export function markScoresChecked(root: ParentNode = document): void {
-  for (const score of root.querySelectorAll<HTMLElement>(ESPN_SCORE_SELECTOR)) {
+  for (const score of root.querySelectorAll(HIDE_UNTIL_CHECKED_SELECTOR)) {
     if (!score.hasAttribute(CHECKED_ATTRIBUTE)) {
       score.setAttribute(CHECKED_ATTRIBUTE, '');
     }

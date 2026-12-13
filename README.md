@@ -19,7 +19,7 @@ In the first version, a user will be able to:
 - Pick NBA teams to add to their **Watch List**.
 - Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
 - Browse ESPN.com with scores for unwatched games blurred.
-- Click a blurred score and confirm to reveal just that one score. It is blurred again when the page reloads.
+- Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
 - Mark a game as **Watched** to show its scores again, or as **Unwatched** to blur them again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.
