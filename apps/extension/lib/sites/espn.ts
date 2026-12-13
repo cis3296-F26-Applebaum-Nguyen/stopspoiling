@@ -16,8 +16,15 @@ import {
 import {
   BLURRED_ATTRIBUTE,
   HIDDEN_ATTRIBUTE,
+  NEUTRAL_ATTRIBUTE,
   REVEALED_ATTRIBUTE,
 } from '@/lib/reveal';
+
+/**
+ * A game card in the older score strip on the ESPN homepage (#62). The strip
+ * mixes leagues, so only NBA cards count: a college "MIA" is not the Heat.
+ */
+export const ESPN_HOMEPAGE_CARD_SELECTOR = '.cscore.nba';
 
 export const ESPN_GAME_SELECTOR = [
   '[data-ss-espn-game]',
@@ -25,6 +32,7 @@ export const ESPN_GAME_SELECTOR = [
   '.ScoreCell',
   '.Gamestrip',
   '[data-testid="competitors"]',
+  ESPN_HOMEPAGE_CARD_SELECTOR,
 ].join(', ');
 
 export const ESPN_TEAM_SELECTOR = [
@@ -32,6 +40,8 @@ export const ESPN_TEAM_SELECTOR = [
   '.ScoreCell__TeamName',
   '.Gamestrip__TeamName',
   '[data-testid="team-name"]',
+  // Each homepage team has a long, short and abbreviated name. Read one.
+  `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_name--abbrev`,
 ].join(', ');
 
 export const ESPN_SCORE_SELECTOR = [
@@ -39,6 +49,7 @@ export const ESPN_SCORE_SELECTOR = [
   '.ScoreCell__Score',
   '.Gamestrip__Score',
   '[data-testid="score"]',
+  `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_score`,
 ].join(', ');
 
 /** Quarter (and overtime) scores on the NBA scoreboard. They add up to the final score. */
@@ -48,6 +59,14 @@ export const ESPN_LINE_SCORE_SELECTOR = '.ScoreboardScoreCell__Value';
 export const ESPN_WINNER_ICON_SELECTOR =
   '.ScoreboardScoreCell__WinnerIcon, .ScoreCell__WinnerIcon';
 
+/**
+ * A team row on the homepage strip. ESPN draws the winner arrow with its
+ * ::after and grays out the loser's name and score, so the row itself hints
+ * at the result (#62).
+ */
+export const ESPN_RESULT_HINT_SELECTOR =
+  `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_team`;
+
 export interface EspnGameBlock {
   container: HTMLElement;
   teamNames: [string, string];
@@ -56,6 +75,8 @@ export interface EspnGameBlock {
   lineScoreElements: HTMLElement[];
   /** Winner arrows. Hidden (not blurred) while the game is protected. */
   winnerIcons: Element[];
+  /** Team rows whose CSS hints at the winner. Made neutral while the game is protected. */
+  resultHints: HTMLElement[];
   normalizedText: string;
 }
 
@@ -110,6 +131,9 @@ export function readEspnGameBlock(
       ...container.querySelectorAll<HTMLElement>(ESPN_LINE_SCORE_SELECTOR),
     ],
     winnerIcons: [...container.querySelectorAll(ESPN_WINNER_ICON_SELECTOR)],
+    resultHints: [
+      ...container.querySelectorAll<HTMLElement>(ESPN_RESULT_HINT_SELECTOR),
+    ],
     normalizedText,
   };
 }
@@ -170,24 +194,30 @@ function displayedDate(container: HTMLElement): string | null {
   if (explicitDate) return explicitDate.slice(0, 10);
 
   const time = container.querySelector<HTMLTimeElement>('time[datetime]');
-  if (!time?.dateTime) return null;
+  // The homepage strip has the start time on its date/time element (#62).
+  const value =
+    time?.dateTime ||
+    container.querySelector<HTMLElement>('.cscore_date-time[data-date]')
+      ?.dataset.date;
+  if (!value) return null;
   // A value with a time is a moment, so use the viewer's local date for it.
-  return time.dateTime.includes('T')
-    ? localDate(time.dateTime)
-    : time.dateTime.slice(0, 10);
+  return value.includes('T') ? localDate(value) : value.slice(0, 10);
 }
 
 const GAME_LINK_ID = /gameId[/=](\d+)/;
 
 /**
- * ESPN's id for the game a block shows, or null. Scoreboard games have it
- * in the section id, and every layout has it in the game link
- * (`/nba/game/_/gameId/401910092` or `/nba/game?gameId=401910092`).
- * If these disagree, there is no id.
+ * ESPN's id for the game a block shows, or null. Every layout has one
+ * (#62): homepage cards in `data-id`, scoreboard games in the section id,
+ * and all of them in the game link (`/nba/game/_/gameId/401910092` or
+ * `/nba/game?gameId=401910092`). If these disagree, there is no id.
  */
 export function espnGameId(container: HTMLElement): string | null {
   const ids = new Set<string>();
 
+  if (container.matches(ESPN_HOMEPAGE_CARD_SELECTOR) && container.dataset.id) {
+    ids.add(container.dataset.id);
+  }
   if (container.matches('.Scoreboard') && /^\d+$/.test(container.id)) {
     ids.add(container.id);
   }
@@ -261,6 +291,12 @@ function clearProtection(block: EspnGameBlock): void {
     if (!icon.hasAttribute(HIDDEN_ATTRIBUTE)) continue;
     icon.removeAttribute(HIDDEN_ATTRIBUTE);
     icon.removeAttribute('data-ss-game-id');
+  }
+
+  for (const hint of block.resultHints) {
+    if (!hint.hasAttribute(NEUTRAL_ATTRIBUTE)) continue;
+    hint.removeAttribute(NEUTRAL_ATTRIBUTE);
+    hint.removeAttribute('data-ss-game-id');
   }
 }
 
@@ -338,6 +374,15 @@ export function applyEspnProtection(
 
       icon.setAttribute(HIDDEN_ATTRIBUTE, '');
       icon.setAttribute('data-ss-game-id', game.id);
+    }
+
+    // On the homepage the arrow and the loser's gray come from ESPN's CSS,
+    // so the team rows get one color and no arrow instead (#62).
+    for (const hint of block.resultHints) {
+      if (keepReveal(hint, game.id)) continue;
+
+      hint.setAttribute(NEUTRAL_ATTRIBUTE, '');
+      hint.setAttribute('data-ss-game-id', game.id);
     }
 
     protectedGames += 1;
