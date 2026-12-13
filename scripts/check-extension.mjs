@@ -42,9 +42,7 @@ const FORBIDDEN_FILES = [
   { name: 'node_modules', regex: /(^|\/)node_modules\// },
 ];
 
-const BROAD_PATTERNS = ['<all_urls>', '*://*/*', 'http://*/*', 'https://*/*'];
-
-export function checkExtension(dir) {
+function checkExtension(dir) {
   const problems = [];
   const manifestPath = join(dir, 'manifest.json');
   if (!existsSync(manifestPath)) {
@@ -65,17 +63,16 @@ export function checkExtension(dir) {
   for (const script of manifest.content_scripts ?? []) {
     notAllowed(script.matches, ALLOWED.contentScriptMatches, 'Content script match');
   }
-  for (const resource of manifest.web_accessible_resources ?? []) {
-    for (const match of resource.matches ?? []) {
-      if (BROAD_PATTERNS.includes(match)) {
-        problems.push(`Web-accessible resources exposed to every site: ${match}`);
-      }
-    }
+  if (Object.hasOwn(manifest, 'web_accessible_resources')) {
+    problems.push('web_accessible_resources is set: packaged files must stay private');
   }
   if (manifest.externally_connectable) {
     problems.push('externally_connectable is set: other sites or extensions could message us');
   }
 
+  // Short values easily collide with ordinary bundled text. The provider URL
+  // check still catches keys of any length in a TheSportsDB API URL.
+  const key = process.env.THESPORTSDB_API_KEY?.trim();
   const files = listFiles(dir);
   for (const file of files) {
     const rel = relative(dir, file).split('\\').join('/');
@@ -88,12 +85,11 @@ export function checkExtension(dir) {
     for (const { name, regex } of SECRET_PATTERNS) {
       if (regex.test(text)) problems.push(`Possible API key leak (${name}) in ${rel}`);
     }
-    const key = process.env.THESPORTSDB_API_KEY;
-    if (key && key.length >= 4 && text.includes(key)) {
+    if (key && key.length >= 8 && text.includes(key)) {
       problems.push(`The THESPORTSDB_API_KEY value appears in ${rel}`);
     }
     for (const [, host] of text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
-      if (!ALLOWED.bundleHosts.includes(host.toLowerCase())) {
+      if (!ALLOWED.bundleHosts.includes(host.toLowerCase().replace(/\.+$/, ''))) {
         problems.push(`Unexpected host in ${rel}: ${host}`);
       }
     }
@@ -109,13 +105,11 @@ function listFiles(dir) {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const dir = process.argv[2] ?? join(import.meta.dirname, '..', 'apps/extension/.output/chrome-mv3');
-  const problems = checkExtension(dir);
-  if (problems.length > 0) {
-    console.error(`Extension check failed (${dir}):`);
-    for (const problem of problems) console.error(`  - ${problem}`);
-    process.exit(1);
-  }
-  console.log(`Extension check passed: ${relative(process.cwd(), dir) || dir}`);
+const dir = process.argv[2] ?? join(import.meta.dirname, '..', 'apps/extension/.output/chrome-mv3');
+const problems = checkExtension(dir);
+if (problems.length > 0) {
+  console.error(`Extension check failed (${dir}):`);
+  for (const problem of problems) console.error(`  - ${problem}`);
+  process.exit(1);
 }
+console.log(`Extension check passed: ${relative(process.cwd(), dir) || dir}`);
