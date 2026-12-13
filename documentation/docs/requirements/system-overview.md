@@ -21,7 +21,7 @@ StopSpoiling is a free, open-source Chrome extension for NBA fans who watch game
 - Pick NBA teams to add to a **Watch List**.
 - See each team's previous and next game in the popup, and whether that game is blurred or watched.
 - Browse ESPN.com with scores for unwatched games blurred.
-- Click a blurred score and confirm to reveal just that one score. It is blurred again when the page reloads.
+- Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
 - Click **Mark watched** to unlock one game at a time, or **Mark unwatched** to blur it again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.

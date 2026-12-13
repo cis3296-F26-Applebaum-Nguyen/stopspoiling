@@ -71,11 +71,11 @@ sidebar_position: 5
 - Protection is not paused for this site or everywhere.
 
 **Normal flow:**
-1. The fan opens an ESPN page.
+1. The fan opens an ESPN page. The system keeps every score on the page hidden until it has checked it, so no score flashes before it is blurred.
 2. The system finds each game block on the page and reads its two team names and two scores.
 3. The system matches each game block to a game in the schedule, using the date shown on the page when the same teams play more than once.
 4. For each game, the system checks whether it is protected: one of its teams is on the watch-list, it is not marked watched, it is inside the no-spoiler window, and protection is not paused.
-5. The system blurs both scores of every protected game. Team names, links and headlines stay readable.
+5. The system blurs both final scores and the quarter scores of every protected game, and hides ESPN's winner arrow. Team names, links and headlines stay readable.
 6. When ESPN adds or changes content (live updates, scrolling), the system checks the new game blocks the same way.
 
 **Alternate flows:**
@@ -121,12 +121,12 @@ sidebar_position: 5
 - The watched list in extension storage has the game ID added (or removed).
 - Only that one game's scores change on ESPN.
 
-### Use Case: Reveal one score on ESPN.
+### Use Case: Reveal one game's score on ESPN.
 **Primary Actor:** Sports Fan
 
 **Secondary Actor:** Supported Website (ESPN)
 
-**Goal:** Peek at one blurred score without opening the popup or marking the game watched.
+**Goal:** Peek at one game's blurred score without opening the popup or marking the game watched.
 
 **User Story:** I'm only going to watch the fourth quarter, so I want to check the score of just this one game right now without unblurring everything else.
 
@@ -141,16 +141,16 @@ sidebar_position: 5
 2. The system stops ESPN's own link under the score from opening.
 3. The system asks: "Reveal this score? It may spoil the game."
 4. The fan confirms.
-5. The system shows the score.
+5. The system shows that game's scores on this page: both final scores, the quarter scores and the winner arrow. Other games stay blurred.
 
 **Alternate flows:**
 
-**4a** - The fan cancels: The score stays blurred.  
-**5a** - The fan reloads the page or opens ESPN in another tab: The score is blurred again there.  
+**4a** - The fan cancels: The game's scores stay blurred.  
+**5a** - The fan reloads the page or opens ESPN in another tab: The game's scores are blurred again there.  
 **1a** - Protection is paused: Nothing is blurred, so the click works like a normal ESPN click.
 
 **Postconditions:**
-- Only that score is shown, only on this page, until the page reloads.
+- Only that game's scores are shown, only on this page, until the page reloads.
 - Nothing is saved. The game is **not** marked watched.
 
 ### Use Case: Remove a team from the watch-list.

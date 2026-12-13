@@ -10,7 +10,7 @@ A Google Chrome extension that hides NBA scores on ESPN.com until the user has w
 
 The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Mark watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
 
-> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games **Watched** or **Unwatched**, pause protection, change the no-spoiler window, and refresh the schedule. On ESPN.com, scores for protected games are blurred on the NBA scoreboard and in the score strip at the top of the page, and you can click a blurred score to reveal it. NBA game pages are not covered yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
+> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games watched or unwatched, pause protection, change the no-spoiler window, and refresh the schedule. On ESPN.com, scores for protected games are blurred on the NBA scoreboard and in the score strip at the top of the page, and you can click a blurred score to reveal it. NBA game pages are not covered yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
 
 ## High-Level Requirements
 
@@ -20,7 +20,7 @@ In the first version, a user will be able to:
 - Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
 - Browse ESPN.com with scores for unwatched games blurred.
 - Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
-- Mark a game as **Watched** to show its scores again, or as **Unwatched** to blur them again.
+- Click **Mark watched** to show a game's scores again, or **Mark unwatched** to blur them again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.
 - Refresh the schedule by hand with a refresh button.
