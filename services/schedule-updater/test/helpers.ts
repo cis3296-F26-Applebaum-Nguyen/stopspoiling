@@ -8,6 +8,7 @@ export const KEY = "SECRETKEY123";
 
 export function testConfig(over: Partial<Config> = {}): Config {
   return {
+    provider: "thesportsdb",
     apiKey: KEY,
     baseUrl: "https://example.test/api",
     leagueId: "4387",

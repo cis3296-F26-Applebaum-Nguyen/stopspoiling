@@ -44,51 +44,64 @@ export function statusOf(ev: RawEvent): GameStatus {
 
 const rank = (g: ScheduleGame) => (g.status !== "scheduled" ? 2 : g.startTimeUtc ? 1 : 0);
 
-export function normalizeEvents(events: RawEvent[]): NormalizeResult {
+/** One provider event as a game, or the reason it can't be used. */
+export type Mapped = { eventId: string; game: ScheduleGame } | Skipped;
+
+/**
+ * Checks the parts every provider shares: two different known teams, and a start time
+ * for a scheduled game. Builds the game from these fields only, so scores and results
+ * can never reach the output.
+ */
+export function buildGame(
+  id: string,
+  eventId: string,
+  homeTeamId: string | undefined,
+  awayTeamId: string | undefined,
+  teamLabels: string,
+  status: GameStatus,
+  startTimeUtc: string | null,
+): Mapped {
+  if (!homeTeamId || !awayTeamId) return { eventId, reason: `unknown team: ${teamLabels}` };
+  if (homeTeamId === awayTeamId) return { eventId, reason: "home and away team are the same" };
+  if (status === "scheduled" && !startTimeUtc) {
+    return { eventId, reason: "no usable start time" }; // never invent a playable time
+  }
+  return { eventId, game: { id, league: "NBA", homeTeamId, awayTeamId, startTimeUtc, status } };
+}
+
+function mapTheSportsDbEvent(ev: RawEvent): Mapped {
+  const eventId = typeof ev.idEvent === "string" && /^\d+$/.test(ev.idEvent) ? ev.idEvent : null;
+  if (!eventId) return { eventId: null, reason: "missing or invalid event id" };
+  return buildGame(
+    `tsdb:${eventId}`,
+    eventId,
+    teamIdFromName(ev.strHomeTeam),
+    teamIdFromName(ev.strAwayTeam),
+    `${ev.strHomeTeam ?? "?"} / ${ev.strAwayTeam ?? "?"}`,
+    statusOf(ev),
+    startTimeOf(ev),
+  );
+}
+
+/** Drops duplicate IDs and duplicate matchups (keeping the most useful copy), then sorts by start time. */
+export function dedupeAndSort(mapped: Mapped[]): NormalizeResult {
   const byId = new Map<string, ScheduleGame>();
   const seenMatchups = new Map<string, string>();
   const skipped: Skipped[] = [];
 
-  for (const ev of events) {
-    const eventId = typeof ev.idEvent === "string" && /^\d+$/.test(ev.idEvent) ? ev.idEvent : null;
-    if (!eventId) {
-      skipped.push({ eventId: null, reason: "missing or invalid event id" });
+  for (const m of mapped) {
+    if (!("game" in m)) {
+      skipped.push(m);
       continue;
     }
-    const homeTeamId = teamIdFromName(ev.strHomeTeam);
-    const awayTeamId = teamIdFromName(ev.strAwayTeam);
-    if (!homeTeamId || !awayTeamId) {
-      skipped.push({ eventId, reason: `unknown team: ${ev.strHomeTeam ?? "?"} / ${ev.strAwayTeam ?? "?"}` });
-      continue;
-    }
-    if (homeTeamId === awayTeamId) {
-      skipped.push({ eventId, reason: "home and away team are the same" });
-      continue;
-    }
-    const status = statusOf(ev);
-    const startTimeUtc = startTimeOf(ev);
-    if (status === "scheduled" && !startTimeUtc) {
-      skipped.push({ eventId, reason: "no usable start time" }); // never invent a playable time
-      continue;
-    }
-
-    // Only these fields are copied, so scores and results can never reach the output.
-    const game: ScheduleGame = {
-      id: `tsdb:${eventId}`,
-      league: "NBA",
-      homeTeamId,
-      awayTeamId,
-      startTimeUtc,
-      status,
-    };
-
+    const { eventId, game } = m;
     const existing = byId.get(game.id);
     if (existing) {
       skipped.push({ eventId, reason: "duplicate event id" });
       if (rank(game) > rank(existing)) byId.set(game.id, game);
       continue;
     }
-    const matchupKey = startTimeUtc ? `${homeTeamId}|${awayTeamId}|${startTimeUtc}` : null;
+    const matchupKey = game.startTimeUtc ? `${game.homeTeamId}|${game.awayTeamId}|${game.startTimeUtc}` : null;
     if (matchupKey && seenMatchups.has(matchupKey)) {
       skipped.push({ eventId, reason: `duplicate of ${seenMatchups.get(matchupKey)}` });
       continue;
@@ -104,4 +117,9 @@ export function normalizeEvents(events: RawEvent[]): NormalizeResult {
     return a.startTimeUtc.localeCompare(b.startTimeUtc);
   });
   return { games, skipped };
+}
+
+/** TheSportsDB events → schedule games. */
+export function normalizeEvents(events: RawEvent[]): NormalizeResult {
+  return dedupeAndSort(events.map(mapTheSportsDbEvent));
 }

@@ -18,7 +18,7 @@ async function main(): Promise<number> {
     const summary = await runUpdate(cfg);
     const duplicates = summary.skipped.filter((s) => s.reason.startsWith("duplicate")).length;
     console.log(
-      `OK: wrote ${summary.written} games to ${summary.outputPath} ` +
+      `OK: wrote ${summary.written} games from ${cfg.provider} to ${summary.outputPath} ` +
         `(${summary.fetched} events fetched, ${duplicates} duplicates, ${summary.skipped.length - duplicates} skipped)`,
     );
         for (const w of summary.warnings) console.log(`  warning: ${w}`);

@@ -38,17 +38,14 @@ function retryAfterMs(header: string | null): number | undefined {
   return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 90_000) : undefined;
 }
 
-export async function fetchEvents(
-  cfg: Config,
-  endpoint: string,
-  params: Record<string, string>,
-  deps: FetchDeps = {},
-): Promise<RawEvent[]> {
+/**
+ * GETs a URL and returns its JSON body. Retries timeouts, network errors, 429 and 5xx up to
+ * 3 times; other HTTP errors fail at once. `label` is what errors show (never the URL with a key),
+ * and `secret` is removed from any error text.
+ */
+export async function getJson(url: string, label: string, secret: string, deps: FetchDeps = {}): Promise<unknown> {
   const fetchFn = deps.fetchFn ?? fetch;
   const sleep = deps.sleep ?? defaultSleep;
-  const qs = new URLSearchParams(params).toString();
-  const url = `${cfg.baseUrl}/${cfg.apiKey}/${endpoint}?${qs}`;
-  const label = `${endpoint}?${qs}`; // safe to log: contains no key
 
   let lastError = "unknown error";
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -61,24 +58,37 @@ export async function fetchEvents(
       } else if (!res.ok) {
         throw new ProviderError(`${label} failed with HTTP ${res.status}`, res.status);
       } else {
-        let body: unknown;
         try {
-          body = await res.json();
+          return await res.json();
         } catch {
           throw new ProviderError(`${label} returned something that is not JSON`);
         }
-        const events = (body as { events?: unknown } | null)?.events;
-        if (events === null) return []; // the provider's way of saying "no games"
-        if (!Array.isArray(events)) {
-          throw new ProviderError(`${label} returned an unexpected shape (no "events" array)`);
-        }
-        return events as RawEvent[];
       }
     } catch (err) {
       if (err instanceof ProviderError) throw err;
-      lastError = redact(err instanceof Error ? err.message : String(err), cfg.apiKey);
+      lastError = redact(err instanceof Error ? err.message : String(err), secret);
     }
     if (attempt < 3) await sleep(waitMs);
   }
   throw new ProviderError(`${label} failed after 3 attempts: ${lastError}`);
+}
+
+/** One TheSportsDB request, e.g. eventsday.php for one day. */
+export async function fetchEvents(
+  cfg: Config,
+  endpoint: string,
+  params: Record<string, string>,
+  deps: FetchDeps = {},
+): Promise<RawEvent[]> {
+  const qs = new URLSearchParams(params).toString();
+  const url = `${cfg.baseUrl}/${cfg.apiKey}/${endpoint}?${qs}`;
+  const label = `${endpoint}?${qs}`; // safe to log: contains no key
+
+  const body = await getJson(url, label, cfg.apiKey, deps);
+  const events = (body as { events?: unknown } | null)?.events;
+  if (events === null) return []; // the provider's way of saying "no games"
+  if (!Array.isArray(events)) {
+    throw new ProviderError(`${label} returned an unexpected shape (no "events" array)`);
+  }
+  return events as RawEvent[];
 }
