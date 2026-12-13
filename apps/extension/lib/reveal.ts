@@ -45,6 +45,21 @@ export function revealElement(element: Element): void {
   element.removeAttribute('aria-label');
 }
 
+/**
+ * Reveals a score and every other blurred score of the same game on this page
+ * (both final scores and the quarter scores, #60), so one confirm is enough.
+ * An element without a game ID is revealed on its own.
+ */
+export function revealGame(element: Element, root: ParentNode = document): void {
+  const gameId = element.getAttribute('data-ss-game-id');
+  revealElement(element);
+  if (!gameId) return;
+
+  for (const other of root.querySelectorAll(BLURRED_SELECTOR)) {
+    if (other.getAttribute('data-ss-game-id') === gameId) revealElement(other);
+  }
+}
+
 export interface RevealOptions {
   /** Asks the user. Defaults to window.confirm. Return false to cancel. */
   confirm?: (question: string) => boolean | Promise<boolean>;
@@ -68,7 +83,7 @@ export function installReveal(doc: Document = document, options: RevealOptions =
     // Stop ESPN's own link or handler under the score from running.
     event.preventDefault();
     event.stopPropagation();
-    if (await ask(REVEAL_QUESTION)) revealElement(element);
+    if (await ask(REVEAL_QUESTION)) revealGame(element, doc);
   }
 
   const onClick = (event: MouseEvent) => void handle(event, event.target);

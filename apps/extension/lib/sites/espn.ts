@@ -40,10 +40,15 @@ export const ESPN_SCORE_SELECTOR = [
   '[data-testid="score"]',
 ].join(', ');
 
+/** Quarter (and overtime) scores on the NBA scoreboard. They add up to the final score. */
+export const ESPN_LINE_SCORE_SELECTOR = '.ScoreboardScoreCell__Value';
+
 export interface EspnGameBlock {
   container: HTMLElement;
   teamNames: [string, string];
   scoreElements: [HTMLElement, HTMLElement];
+  /** Quarter scores. Hidden with the final score, but not used for matching. */
+  lineScoreElements: HTMLElement[];
   normalizedText: string;
 }
 
@@ -94,6 +99,9 @@ export function readEspnGameBlock(
     container,
     teamNames: [teamNames[0]!, teamNames[1]!],
     scoreElements: [scoreElements[0]!, scoreElements[1]!],
+    lineScoreElements: [
+      ...container.querySelectorAll<HTMLElement>(ESPN_LINE_SCORE_SELECTOR),
+    ],
     normalizedText,
   };
 }
@@ -193,7 +201,7 @@ export function matchScheduleGame(
 }
 
 function clearProtection(block: EspnGameBlock): void {
-  for (const score of block.scoreElements) {
+  for (const score of [...block.scoreElements, ...block.lineScoreElements]) {
     // Only undo what we added, so ESPN's own attributes stay alone.
     if (!score.hasAttribute(BLURRED_ATTRIBUTE)) continue;
     score.removeAttribute(BLURRED_ATTRIBUTE);
@@ -253,7 +261,8 @@ export function applyEspnProtection(
 
     // The page layout already says these two elements are this game's scores,
     // so no text matching is needed (ESPN's score strip uses abbreviations).
-    for (const score of block.scoreElements) {
+    // Quarter scores add up to the final score, so they are hidden too (#60).
+    for (const score of [...block.scoreElements, ...block.lineScoreElements]) {
       // A user-confirmed temporary reveal remains visible until page reload,
       // but only for the same game. ESPN can reuse an element for another one.
       if (score.hasAttribute(REVEALED_ATTRIBUTE)) {

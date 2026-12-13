@@ -450,3 +450,113 @@ describe('ESPN review fixes (#53)', () => {
     expect(score.getAttribute('role')).toBe('cell');
   });
 });
+
+describe('ESPN quarter scores (#60)', () => {
+  // Shaped like a live scoreboard row on Dec 12, 2026, without images and styling classes.
+  function scoreboardRow(
+    id: string,
+    teams: [string, string],
+    quarters: [number[], number[]],
+    totals: [number, number],
+  ): string {
+    const side = (i: 0 | 1) => `
+      <li class="ScoreboardScoreCell__Item">
+        <div class="ScoreCell__Team">
+          <div class="ScoreCell__TeamName">${teams[i]}</div>
+          <div class="ScoreboardScoreCell__RecordContainer">(<span class="ScoreboardScoreCell__Record">5-20</span>)</div>
+        </div>
+        <div class="ScoreboardScoreCell_Linescores">
+          ${quarters[i].map((q, n) => `<div class="ScoreboardScoreCell__Value" id="${id}-${i}-q${n + 1}">${q}</div>`).join('')}
+        </div>
+        <div class="ScoreCell__Score" id="${id}-${i}-total">${totals[i]}</div>
+      </li>`;
+    return `
+      <section class="Scoreboard" id="${id}" data-game-date="2026-12-07">
+        <ul>${side(0)}${side(1)}</ul>
+        <a href="/nba/game/_/gameId/1" id="${id}-gamecast">Gamecast</a>
+      </section>`;
+  }
+
+  const QUARTER_SCHEDULE: Schedule = {
+    ...SCHEDULE,
+    games: [
+      SCHEDULE.games[0]!,
+      {
+        id: 'espn:lal-mia',
+        league: 'NBA',
+        homeTeamId: 'nba-mia',
+        awayTeamId: 'nba-lal',
+        startTimeUtc: '2026-12-07T20:00:00Z',
+        status: 'scheduled',
+      },
+    ],
+  };
+
+  const quarterIds = (id: string) =>
+    [0, 1].flatMap((i) => [1, 2, 3, 4].map((q) => `${id}-${i}-q${q}`));
+  const blurred = (id: string) =>
+    document.getElementById(id)!.hasAttribute('data-ss-blurred');
+
+  beforeEach(() => {
+    document.body.innerHTML =
+      scoreboardRow('phi', ['76ers', 'Celtics'], [[21, 22, 37, 13], [28, 39, 31, 27]], [93, 125]) +
+      scoreboardRow('lal', ['Lakers', 'Heat'], [[30, 25, 20, 24], [26, 27, 22, 26]], [99, 101]);
+  });
+
+  it('reads quarter scores without changing how the game is matched', () => {
+    const block = findEspnGameBlocks(document).find((b) => b.container.id === 'phi')!;
+
+    expect(block.scoreElements.map((e) => e.id)).toEqual(['phi-0-total', 'phi-1-total']);
+    expect(block.lineScoreElements).toHaveLength(8);
+    expect(block.normalizedText).toBe('76ers 93-125 Celtics');
+    expect(matchScheduleGame(block, QUARTER_SCHEDULE)?.id).toBe('espn:401');
+  });
+
+  it("blurs a protected game's quarter scores along with its final score", () => {
+    expect(apply({ schedule: QUARTER_SCHEDULE })).toBe(1);
+
+    for (const id of [...quarterIds('phi'), 'phi-0-total', 'phi-1-total']) {
+      expect(blurred(id)).toBe(true);
+    }
+    expect(document.getElementById('phi-0-q1')?.getAttribute('data-ss-game-id')).toBe('espn:401');
+    expect(blurred('phi-gamecast')).toBe(false);
+
+    // The Lakers game has no followed team.
+    for (const id of [...quarterIds('lal'), 'lal-0-total', 'lal-1-total']) {
+      expect(blurred(id)).toBe(false);
+    }
+  });
+
+  it('shows the quarter scores again when the game is marked watched', () => {
+    apply({ schedule: QUARTER_SCHEDULE });
+    prepareBlurred(document);
+
+    apply({ schedule: QUARTER_SCHEDULE, watchedGameIds: ['espn:401'] });
+
+    for (const id of quarterIds('phi')) {
+      const cell = document.getElementById(id)!;
+      expect(cell.hasAttribute('data-ss-blurred')).toBe(false);
+      expect(cell.hasAttribute('role')).toBe(false);
+      expect(cell.hasAttribute('tabindex')).toBe(false);
+    }
+  });
+
+  it('keeps a revealed quarter score visible, but not if ESPN reuses it for another game', () => {
+    apply({ schedule: QUARTER_SCHEDULE });
+
+    const same = document.getElementById('phi-0-q1')!;
+    same.removeAttribute('data-ss-blurred');
+    same.setAttribute('data-ss-revealed', '');
+
+    const reused = document.getElementById('phi-0-q2')!;
+    reused.removeAttribute('data-ss-blurred');
+    reused.setAttribute('data-ss-revealed', '');
+    reused.setAttribute('data-ss-game-id', 'espn:other');
+
+    apply({ schedule: QUARTER_SCHEDULE });
+
+    expect(same.hasAttribute('data-ss-blurred')).toBe(false);
+    expect(reused.hasAttribute('data-ss-blurred')).toBe(true);
+    expect(reused.hasAttribute('data-ss-revealed')).toBe(false);
+  });
+});

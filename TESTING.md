@@ -60,7 +60,7 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 
 | ID | Check | Owner | How |
 | --- | --- | --- | --- |
-| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that score. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
+| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that game's scores (final and quarter scores) on this page. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
 | REQ-4.2 | After a reveal, the game is not marked watched and other tabs stay blurred. Reloading the page blurs it again. | #29 | Manual |
 
 ## Pause (FEAT-5)
