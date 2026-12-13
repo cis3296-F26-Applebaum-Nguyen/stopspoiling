@@ -63,14 +63,30 @@ Tested source commit `76ecf8a72f290b4632d3243164f805c7fce006f4` with Node
 
 [Live scoreboard recording](test-evidence/scoreboard-76ecf8a-cold-load-scroll.webm)
 
+## Verification after the homepage score strip merged
+
+- The ZIP contains the extension from `main` at `1e9bb77`. Typecheck, build,
+  archive privacy, and clean-profile browser checks passed. The combined
+  suite with this PR's observer test had 294 passing tests and one skip.
+- Rebuilding the ZIP under Node 22.22.3 produced the same SHA-256,
+  `183610e3ea88143e641d322c0685d433b563984f955df179f579609bc99096fa`.
+- With the live 83-game ESPN schedule and saved homepage markup, NBA scores
+  blurred, winner hints were hidden, one confirmation revealed the selected
+  game, and the college card stayed unchanged. The PR author separately
+  confirmed live homepage and NBA-page coverage in #63.
+- On the live NBA scoreboard, no protected score was unblurred in the
+  19 sampled cold-load frames or the 31 total frames sampled through a
+  995 px scroll and return. Watched and unwatched changes worked across two
+  live tabs.
+
 ## Before release
 
 - [PR #53](https://github.com/cis3296-F26-Applebaum-Nguyen/stopspoiling/pull/53)
   deferred dedicated NBA game pages. The acceptance checklist now reflects
   that decision. Game-page protection remains follow-up work.
-- If the homepage strip is included, verify it on the final build after #63
-  lands. Run the cold-load and scrolling checks on the layouts included at
-  launch.
+- Review the release evidence and note that ESPN may serve different layouts.
+  The live cold-load recording covers the NBA scoreboard. The homepage test
+  uses the captured ESPN markup.
 - Document the known limitations. Video thumbnails, Top Performers, and Last
   Play text can still reveal results. Switching from TheSportsDB to ESPN
   uses new game IDs, so previously saved watched marks do not carry over.
