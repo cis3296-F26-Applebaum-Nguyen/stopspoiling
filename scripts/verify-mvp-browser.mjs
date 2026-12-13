@@ -59,8 +59,6 @@ async function launch() {
     ? route.abort('internetdisconnected')
     : route.fulfill({ json: schedule }));
   await context.route(scoreboardUrl, (route) => route.fulfill({ contentType: 'text/html', body: html }));
-  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
-  return { worker, popupUrl: new URL('popup.html', worker.url()).href };
 }
 
 async function expectBlur(page, count) {
@@ -69,10 +67,12 @@ async function expectBlur(page, count) {
 }
 
 try {
-  let { worker, popupUrl } = await launch();
-  console.log(await worker.evaluate(() => navigator.userAgent));
+  await launch();
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker', { timeout: 15_000 });
+  const popupUrl = new URL('popup.html', worker.url()).href;
   let popup = await context.newPage();
   await popup.goto(popupUrl);
+  console.log(await popup.evaluate(() => navigator.userAgent));
   await popup.getByText('Spoilers Ahead!').waitFor();
   await popup.getByRole('button', { name: 'Refresh', exact: true }).click();
   await popup.getByText('Refresh failed', { exact: true }).waitFor();
@@ -136,7 +136,7 @@ try {
   await popup.getByText(/Using the last good schedule/).waitFor();
   await first.reload();
   await expectBlur(first, 2);
-  const storage = await worker.evaluate(async () => ({
+  const storage = await popup.evaluate(async () => ({
     local: await chrome.storage.local.get(),
     sync: await chrome.storage.sync.get(),
     alarm: await chrome.alarms.get('schedule-refresh'),
@@ -165,7 +165,7 @@ try {
   await popup.getByRole('button', { name: /mark .* as watched/i }).click();
   await expectBlur(first, 0);
   await context.close();
-  ({ worker, popupUrl } = await launch());
+  await launch();
   popup = await context.newPage();
   await popup.goto(popupUrl);
   await popup.getByRole('button', { name: /mark .* as unwatched/i }).waitFor();
@@ -174,7 +174,10 @@ try {
   await expectBlur(restarted, 0);
   await popup.getByRole('button', { name: /mark .* as unwatched/i }).click();
   await expectBlur(restarted, 2);
-  assert.equal(await worker.evaluate(async () =>
+  // Sending a refresh wakes the worker if Chrome has suspended it.
+  await popup.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await popup.getByText('Refresh failed', { exact: true }).waitFor();
+  assert.equal(await popup.evaluate(async () =>
     (await chrome.alarms.get('schedule-refresh')).periodInMinutes), 180);
   console.log('PASS browser restart preserves settings, watched status, cache, and refresh alarm');
 } finally {

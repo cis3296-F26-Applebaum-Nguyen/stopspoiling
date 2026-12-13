@@ -23,6 +23,13 @@
 | Permissions, storage, and requests | The build requested `storage` and `alarms`, used ESPN-only content scripts, and allowed the GitHub Pages schedule host. The exercised flows stored only schedule data, refresh metadata, settings, and watched game IDs. Observed extension HTTP requests were for `schedule.json` and carried no cookies or referrer. |
 | Published feed and live ESPN | The real extension refreshed 23 games from the published feed generated at `2026-12-12T23:25:26Z`. Two matching score elements blurred on the live NBA scoreboard. Watched and unwatched changes updated both live tabs. |
 
+## Score-flash candidate
+
+The extracted ZIP from PR #54 at `ca91c9c` passed the same browser integration
+and archive privacy checks. This covers the normal protection flow with the
+early-hide change applied, including new score elements in an already open
+tab. Cold-load and scrolling evidence still belongs in the final test record.
+
 ## Before release
 
 - Rerun the full checklist on integrated `main` after #54 lands. Attach the
