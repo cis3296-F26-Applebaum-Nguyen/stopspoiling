@@ -103,7 +103,9 @@ describe('pause (REQ-5.1, REQ-5.2)', () => {
     expect((await getSettings()).pausedSites).toEqual(['www.espn.com']);
     expect(stateLabel()).toContain('scores show on www.espn.com');
 
+    expect(container.querySelector('.badge')?.textContent).toBe('Not blurred');
     await click('Resume on this site');
+    expect(container.querySelector('.badge')?.textContent).toBe('Blurred');
     expect((await getSettings()).pausedSites).toEqual([]);
   });
 
@@ -140,7 +142,15 @@ describe('spoiler window (REQ-1.5)', () => {
   it('rejects hours outside 1–168 and saves nothing', async () => {
     await renderPopup();
     await setHours('0');
-    expect(container.querySelector('[role="alert"]')?.textContent).toContain('from 1 to 168');
+    expect(container.querySelector('#window-error[role="alert"]')?.textContent).toContain('from 1 to 168');
+    const input = container.querySelector<HTMLInputElement>('#window-hours')!;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain('window-error');
     expect((await getSettings()).spoilerWindowHours).toBe(48);
+
+    await setHours('24');
+    expect(input.getAttribute('aria-invalid')).toBe('false');
+    expect(container.querySelector('#window-error')).toBeNull();
+    expect((await getSettings()).spoilerWindowHours).toBe(24);
   });
 });

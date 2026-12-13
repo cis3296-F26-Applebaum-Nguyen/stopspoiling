@@ -60,7 +60,13 @@ export default function RefreshStatus() {
           {lastRefreshAt ? '. Using the last good schedule.' : ''}
         </p>
       )}
-      <button type="button" onClick={() => void refresh()} disabled={state === 'loading'}>
+      <button
+        type="button"
+        className="button button-small"
+        onClick={() => void refresh()}
+        disabled={state === 'loading'}
+        aria-busy={state === 'loading'}
+      >
         {state === 'loading' ? 'Refreshing…' : 'Refresh'}
       </button>
       <span className="refresh-state" role="status">
