@@ -12,7 +12,8 @@ The first version (MVP) blurs **NBA** scores on **ESPN.com**. Anything beyond th
 
 ```mermaid
 flowchart TD
-    API[TheSportsDB] --> UPDATER[Schedule Updater]
+    API[ESPN scoreboard feed] --> UPDATER[Schedule Updater]
+    FALLBACK[TheSportsDB, fallback] -.-> UPDATER
     UPDATER --> JSON[schedule.json on GitHub Pages]
     JSON --> WORKER[Background Service Worker]
     WORKER --> STORAGE[Chrome Storage]
@@ -32,7 +33,7 @@ flowchart TD
 | Background Service Worker | Downloads the schedule every three hours, keeps the last good copy, and handles manual refresh | Manifest V3, TypeScript and `chrome.alarms` |
 | React Popup | Shows the watch-list dashboard and lets users manage teams, watched games, the no-spoiler window and pausing | React and TypeScript |
 | Content Script | Runs on ESPN.com, finds scores, blurs them, and handles click-to-reveal | TypeScript, CSS and `MutationObserver` |
-| Matching Engine | Decides whether a piece of page text is a spoiler for a protected game | Pure TypeScript |
+| Matching Engine | Decides whether a game is protected right now, and can check whether a piece of text is a spoiler | Pure TypeScript |
 | Shared Types | Keeps the game and storage formats consistent across the project | TypeScript |
 
 ## React Popup
@@ -53,17 +54,19 @@ The popup reads and updates settings in Chrome storage. It does not scan webpage
 
 ## Content Script
 
-The content script runs only on ESPN.com pages. It starts at `document_start` and hides likely score elements with CSS before the page is drawn. This prevents a flash of an unblurred score. It then sends each element's text to the matching engine and unblurs anything that is not a spoiler.
+The content script runs only on ESPN.com pages. It starts at `document_start` and hides every ESPN score element (final scores, quarter scores and the winner arrow) with CSS before the page is drawn. This prevents a flash of an unblurred score. Then it checks each game block on the page. ESPN's layout already says which elements are the scores, so the script reads the two team names and ESPN's game id from the block, finds that game in the schedule, and asks the matching engine whether it is protected. Protected scores are blurred, and the rest are shown.
+
+The script finds the game by ESPN's game id first, which ESPN puts in the scoreboard section and in every game link. This tells apart two games between the same teams. If a block has no id, it falls back to the team names and the date shown on the page. If it still can't tell which game it is, it leaves the score alone instead of guessing.
 
 A `MutationObserver` checks new content as it appears, so scores stay hidden during fast or infinite scrolling.
 
-Clicking a blurred score asks for confirmation and then reveals only that score. The reveal is kept in page memory only. It is not saved, does not mark the game as watched, and the score is blurred again on reload.
+Clicking a blurred score asks for confirmation and then reveals that game's scores on the page (final and quarter scores). The reveal is kept in page memory only. It is not saved, does not mark the game as watched, and the scores are blurred again on reload.
 
-ESPN-specific details, such as which elements contain scores, live in a site file (`apps/extension/src/content/sites/espn.ts`). The rest of the content script does not depend on ESPN.
+ESPN-specific details, such as which elements contain scores, live in a site file (`apps/extension/lib/sites/espn.ts`). The rest of the content script does not depend on ESPN.
 
 ## Matching Engine
 
-The matching engine compares page text with team names, aliases and score patterns for protected games. It returns whether the content should be hidden and the reason for the match.
+The matching engine decides whether a game is protected. It can also compare page text with team names, aliases and score patterns and return the reason for a match. On ESPN this text matching isn't needed, because the page layout already shows which elements are scores.
 
 A game is protected when all of these are true:
 
@@ -83,43 +86,41 @@ If a download fails or the file is invalid, the worker keeps the last good copy,
 ## Schedule Flow
 
 1. GitHub Actions runs the Node.js schedule updater.
-2. The updater requests NBA games from TheSportsDB.
+2. The updater requests NBA games from ESPN's public scoreboard feed, one request per day, from 3 days back to 7 days ahead. It keeps only each game's id, teams, start time and status, never the score.
 3. Each game is converted into the shared game format.
 4. The updater validates and publishes `schedule.json` through GitHub Pages.
 5. The background service worker downloads the schedule every three hours.
 6. The popup shows the previous and next game for each watch-list team.
 7. The content script and matching engine use the schedule to identify spoilers.
 
-API keys stay in GitHub Actions secrets and are never included in the extension.
+This runs every hour. ESPN's feed needs no key. If the team switches to TheSportsDB, its API key stays in GitHub Actions secrets and is never included in the extension.
 
 ## Shared Game Format
 
 The updater converts every game into the same structure:
 
 ```ts
-interface Team {
-  name: string;
-  aliases: string[];
-}
-
 interface Game {
-  id: string;
-  league: string;
-  homeTeam: Team;
-  awayTeam: Team;
-  startTime: string;
+  id: string;                 // "espn:401910092"
+  league: 'NBA';
+  homeTeamId: string;         // "nba-phi"
+  awayTeamId: string;         // "nba-orl"
+  startTimeUtc: string | null;
+  status: 'scheduled' | 'postponed' | 'canceled';
 }
 ```
+
+There is no "final" status and no score, so the schedule itself can't give away a result.
 
 For the MVP, `league` is always `"NBA"`.
 
-Each game has a stable ID created from the provider name and its event ID:
+Each game has a stable ID created from the provider name and its event ID. With ESPN, this is the same number ESPN uses in its page links (`gameId=401910092`):
 
 ```text
-thesportsdb:2085437
+espn:401910092
 ```
 
-Aliases allow the matching engine to recognize different names for the same team, such as `Los Angeles Lakers`, `LA Lakers` and `Lakers`.
+Teams are stored by ID. A shared team list maps each ID to its names, so the extension can recognize different names for the same team, such as `Philadelphia 76ers`, `76ers` and `PHI`.
 
 ## Chrome Storage
 
@@ -134,7 +135,7 @@ Watched games are stored by their stable IDs:
 
 ```json
 {
-  "watchedGameIds": ["thesportsdb:2085437"]
+  "watchedGameIds": ["espn:401910092"]
 }
 ```
 
@@ -147,17 +148,20 @@ No browsing history or page content is stored.
 The code is a Yarn workspaces monorepo (issue #13). See `DEVELOPMENT.md` for setup.
 
 ```text
-apps/extension/src/            @stopspoiling/extension
-├── popup/                     React popup
-├── background/                Service worker
-└── content/                   Webpage scanning and blurring
-    └── sites/                 Site-specific rules (espn.ts)
+apps/extension/               @stopspoiling/extension
+├── entrypoints/
+│   ├── popup/                 React popup
+│   ├── background.ts          Service worker
+│   └── espn.content/          Content script for ESPN.com
+└── lib/                       Blurring, early hide, reveal, storage
+    └── sites/espn.ts          ESPN-specific rules
 
 packages/engine/src/           @stopspoiling/engine: spoiler matching, no DOM or Chrome APIs
 packages/shared/src/           @stopspoiling/shared: game types, storage types and messages
 
 services/schedule-updater/src/ @stopspoiling/schedule-updater
-├── providers/                 TheSportsDB connection
+├── espn.ts                    ESPN scoreboard feed (default)
+├── provider.ts                Requests; TheSportsDB (fallback)
 ├── normalize.ts               Converts provider data
 └── index.ts                   Runs the updater
 ```
