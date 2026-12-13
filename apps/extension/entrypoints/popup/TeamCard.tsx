@@ -9,6 +9,7 @@ export type SetGameWatched = (gameId: string, watched: boolean) => Promise<void>
 
 interface Props {
   teamId: string;
+  paused: boolean;
   games: readonly ScheduleGame[];
   watchedGameIds: readonly string[];
   now: Date;
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** One favorite team: its previous and next game. Never shows a score or result. */
-export default function TeamCard({ teamId, games, watchedGameIds, now, windowHours, onRemove, onSetWatched }: Props) {
+export default function TeamCard({ teamId, paused, games, watchedGameIds, now, windowHours, onRemove, onSetWatched }: Props) {
   const { previous, next } = getPrevNextGame(games, teamId, now);
   const name = teamName(teamId);
 
@@ -41,8 +42,8 @@ export default function TeamCard({ teamId, games, watchedGameIds, now, windowHou
         <p className="empty">No games for this team in the current schedule.</p>
       ) : (
         <dl className="games">
-          <GameRow title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
-          <GameRow title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
+          <GameRow paused={paused} title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
+          <GameRow paused={paused} title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
         </dl>
       )}
     </li>
@@ -53,13 +54,14 @@ interface RowProps {
   title: string;
   game: ScheduleGame | null;
   teamId: string;
+  paused: boolean;
   watchedGameIds: readonly string[];
   now: Date;
   windowHours: number;
   onSetWatched: SetGameWatched;
 }
 
-function GameRow({ title, game, teamId, watchedGameIds, now, windowHours, onSetWatched }: RowProps) {
+function GameRow({ paused, title, game, teamId, watchedGameIds, now, windowHours, onSetWatched }: RowProps) {
   if (game === null) {
     return (
       <>
@@ -71,7 +73,8 @@ function GameRow({ title, game, teamId, watchedGameIds, now, windowHours, onSetW
     );
   }
 
-  const label = gameLabel(game, now, watchedGameIds, windowHours);
+  const gameState = gameLabel(game, now, watchedGameIds, windowHours);
+  const label = paused && gameState === 'Blurred' ? 'Not blurred' : gameState;
   const watched = watchedGameIds.includes(game.id);
   const matchup = `${homeOrAway(game, teamId)} ${teamName(opponentId(game, teamId))}`;
   // A game that hasn't started can't have been watched, so it gets no button.
@@ -87,7 +90,9 @@ function GameRow({ title, game, teamId, watchedGameIds, now, windowHours, onSetW
           {game.startTimeUtc ? formatGameTime(game.startTimeUtc, now) : 'Time not set'}
           {game.status === 'postponed' ? ' (postponed)' : ''}
         </span>
-        <span className={`badge badge-${label.toLowerCase().replace(' ', '-')}`}>{label}</span>
+        <span className={`badge badge-${label.toLowerCase().replace(' ', '-')}`}>
+          {label}
+        </span>
         {(started || watched) && (
           <WatchedButton gameId={game.id} matchup={matchup} watched={watched} onSetWatched={onSetWatched} />
         )}
@@ -128,9 +133,10 @@ function WatchedButton({ gameId, matchup, watched, onSetWatched }: WatchedButton
     <span className="game-actions">
       <button
         type="button"
-        className="watched-button"
+        className="button button-small watched-button"
         onClick={() => void toggle()}
         disabled={saving}
+        title={watched ? 'Apply your score protection settings again' : 'Show this game’s score on ESPN'}
         aria-label={watched ? `Mark ${matchup} as unwatched` : `Mark ${matchup} as watched`}
       >
         {watched ? 'Mark unwatched' : 'Mark watched'}

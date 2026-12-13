@@ -60,7 +60,8 @@ describe('watch-list dashboard', () => {
   it('explains what to do when the user has no teams', async () => {
     await scheduleItem.setValue(makeSchedule());
     await renderPopup();
-    expect(container.textContent).toContain('You have no teams yet');
+    expect(container.textContent).toContain('Choose a team to blur its scores on ESPN');
+    expect(container.textContent).not.toContain('Active');;
   });
 
   it('shows the Spoilers Ahead warning when no schedule is saved', async () => {
