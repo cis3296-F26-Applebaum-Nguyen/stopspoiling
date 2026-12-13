@@ -186,3 +186,22 @@ describe('reveal brings back the winner arrow (#60)', () => {
     expect(el('other-arrow').hasAttribute('data-ss-hidden')).toBe(true);
   });
 });
+
+describe('reveal brings back the homepage strip colors (#62)', () => {
+  it("restores the same game's team rows, but not another game's", async () => {
+    document.body.innerHTML = `
+      <div data-ss-neutral data-ss-game-id="espn:1" id="row">
+        <div data-ss-blurred data-ss-game-id="espn:1" id="score">136</div>
+      </div>
+      <div data-ss-neutral data-ss-game-id="espn:2" id="other-row"></div>`;
+    uninstall();
+    uninstall = installReveal(document, { confirm: () => true });
+
+    el('score').click();
+    await flush();
+
+    expect(el('row').hasAttribute('data-ss-neutral')).toBe(false);
+    expect(el('row').hasAttribute('data-ss-revealed')).toBe(true);
+    expect(el('other-row').hasAttribute('data-ss-neutral')).toBe(true);
+  });
+});

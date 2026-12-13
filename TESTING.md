@@ -36,10 +36,12 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 | --- | --- | --- | --- |
 | REQ-1.1 | Add an NBA team in the popup. Close and reopen the popup: the team is still there. | #30, #26 | Manual |
 | REQ-1.2 | Remove that team. Its games stop being protected on an open ESPN tab. | #30, #33 | Manual |
-| REQ-1.3 | With a followed team's game inside the window, its score on the ESPN scoreboard, team page and game page is blurred. Other teams' scores and page links stay usable. | #33 | Manual + saved pages |
+| REQ-1.3 | With a followed team's game inside the window, its scores blur on the ESPN NBA scoreboard, team pages that use the same components, and the NBA cards in the homepage and NBA landing-page score strip. Other teams' scores and page links stay usable. | #33, #62 | Manual + saved pages |
 | REQ-1.4 | A game is protected from its start time until 48 hours later, unless marked watched. At 48 hours the score shows without a reload. | #32, #33 | Unit tests + manual |
 | REQ-1.5 | Change the no-spoiler window. Protection on open tabs follows the new window. | #26 (setting); UI owner not assigned | Manual |
 | REQ-1.6 | The popup shows each followed team's previous and next game and whether it's blurred or watched. No score or result text appears anywhere in the popup. | #30 | Feature tests + manual |
+
+Dedicated NBA game pages are a follow-up from [PR #53](https://github.com/cis3296-F26-Applebaum-Nguyen/stopspoiling/pull/53). They use different layouts. See [ESPN support](apps/extension/ESPN-SUPPORT.md) for the covered layouts.
 
 ## Watched games (FEAT-2)
 

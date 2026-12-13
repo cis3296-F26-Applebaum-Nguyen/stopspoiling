@@ -4,9 +4,11 @@ import type { Schedule, Settings } from '@stopspoiling/shared';
 import {
   addEarlyHideStyle,
   markScoresChecked,
+  UNCHECKED_HINT_SELECTOR,
   UNCHECKED_SCORE_SELECTOR,
 } from '@/lib/early-hide';
 import { applyEspnProtection, observeEspnChanges } from '@/lib/sites/espn';
+import { HOMEPAGE_STRIP } from './espn-homepage-fixture';
 
 const SETTINGS: Settings = {
   favoriteTeamIds: ['nba-phi'],
@@ -148,6 +150,36 @@ describe('early score hiding (#36)', () => {
     stop();
   });
 
+  it('checks a batch of 100 new cards in one scan and stops after disconnect', async () => {
+    scan();
+    let scans = 0;
+    const feed = document.getElementById('feed')!;
+    const stop = observeEspnChanges(feed, () => {
+      scans += 1;
+      scan();
+    });
+    const card = '<article class="ScoreCell">' +
+      '<span class="ScoreCell__TeamName">Lakers</span>' +
+      '<span class="ScoreCell__Score">99</span>' +
+      '<span class="ScoreCell__TeamName">Heat</span>' +
+      '<span class="ScoreCell__Score">101</span></article>';
+    try {
+      for (let i = 0; i < 100; i += 1) feed.insertAdjacentHTML('beforeend', card);
+      expect(document.querySelectorAll(UNCHECKED_SCORE_SELECTOR)).toHaveLength(200);
+
+      await flushObserver();
+
+      expect(document.querySelectorAll(UNCHECKED_SCORE_SELECTOR)).toHaveLength(0);
+      expect(scans).toBe(1);
+    } finally {
+      stop();
+    }
+
+    feed.insertAdjacentHTML('beforeend', card);
+    await flushObserver();
+    expect(scans).toBe(1);
+  });
+
   it('does not carry a temporary reveal over to a different game', () => {
     scan();
 
@@ -254,5 +286,63 @@ describe('early hiding of the winner arrow (#60)', () => {
 
     expect(isHidden('arrow')).toBe(false);
     expect(score('arrow').hasAttribute('data-ss-hidden')).toBe(true);
+  });
+});
+
+describe('early hiding on the homepage strip (#62)', () => {
+  const HOME_SCHEDULE: Schedule = {
+    ...SCHEDULE,
+    games: [
+      {
+        id: 'espn:401910090',
+        league: 'NBA',
+        homeTeamId: 'nba-mem',
+        awayTeamId: 'nba-mil',
+        startTimeUtc: '2026-12-12T22:00:00Z',
+        status: 'scheduled',
+      },
+    ],
+  };
+
+  function scanHome(favoriteTeamIds: string[]): void {
+    applyEspnProtection(document, {
+      schedule: HOME_SCHEDULE,
+      settings: { ...SETTINGS, favoriteTeamIds },
+      watchedGameIds: [],
+      hostname: 'www.espn.com',
+      now: new Date('2026-12-13T00:30:00Z'),
+    });
+    markScoresChecked(document);
+  }
+
+  beforeEach(() => {
+    document.body.innerHTML = HOMEPAGE_STRIP;
+  });
+
+  it('hides NBA scores before state has loaded, but not other leagues', () => {
+    expect(isHidden('mil-score')).toBe(true);
+    expect(isHidden('mem-score')).toBe(true);
+    expect(isHidden('college-score')).toBe(false);
+  });
+
+  it('neutralizes team rows (arrow and gray) until checked, without hiding them', () => {
+    const hint = (id: string) => score(id).matches(UNCHECKED_HINT_SELECTOR);
+    expect(hint('mem-team')).toBe(true);
+    expect(isHidden('mem-team')).toBe(false);
+    expect(hint('college-team')).toBe(false);
+
+    scanHome([]);
+
+    expect(hint('mem-team')).toBe(false);
+    expect(isHidden('mem-score')).toBe(false);
+    expect(score('mem-team').hasAttribute('data-ss-neutral')).toBe(false);
+  });
+
+  it('keeps a protected game neutral and blurred after the check', () => {
+    scanHome(['nba-mem']);
+
+    expect(isHidden('mem-score')).toBe(false);
+    expect(score('mem-score').hasAttribute('data-ss-blurred')).toBe(true);
+    expect(score('mem-team').hasAttribute('data-ss-neutral')).toBe(true);
   });
 });

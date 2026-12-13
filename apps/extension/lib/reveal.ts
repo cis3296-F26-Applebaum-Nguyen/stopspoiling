@@ -11,6 +11,13 @@ export const BLURRED_ATTRIBUTE = 'data-ss-blurred';
 export const REVEALED_ATTRIBUTE = 'data-ss-revealed';
 /** Hides a non-score hint about the result, such as ESPN's winner arrow (#60). */
 export const HIDDEN_ATTRIBUTE = 'data-ss-hidden';
+/**
+ * Removes result hints that ESPN draws with CSS (#62): a ::after winner arrow
+ * and the loser's grayed-out text. The element itself stays visible.
+ */
+export const NEUTRAL_ATTRIBUTE = 'data-ss-neutral';
+/** ESPN's normal text color, given to both teams so the loser doesn't stand out. */
+export const NEUTRAL_COLOR = '#1d1e1f';
 const BLURRED_SELECTOR = `[${BLURRED_ATTRIBUTE}]`;
 
 export const REVEAL_QUESTION = 'Reveal this score? It may spoil the game.';
@@ -28,6 +35,12 @@ html:not([data-stopspoiling-paused]) [${BLURRED_ATTRIBUTE}] {
 }
 html:not([data-stopspoiling-paused]) [${HIDDEN_ATTRIBUTE}] {
   visibility: hidden !important;
+}
+html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}]::after {
+  visibility: hidden !important;
+}
+html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}] * {
+  color: ${NEUTRAL_COLOR} !important;
 }
 html:not([data-stopspoiling-paused]) [${BLURRED_ATTRIBUTE}]:focus-visible {
   outline: 2px solid #2563eb;
@@ -48,6 +61,7 @@ export function prepareBlurred(root: ParentNode = document): void {
 export function revealElement(element: Element): void {
   element.removeAttribute(BLURRED_ATTRIBUTE);
   element.removeAttribute(HIDDEN_ATTRIBUTE);
+  element.removeAttribute(NEUTRAL_ATTRIBUTE);
   element.setAttribute(REVEALED_ATTRIBUTE, '');
   element.removeAttribute('role');
   element.removeAttribute('aria-label');
@@ -56,7 +70,7 @@ export function revealElement(element: Element): void {
 /**
  * Reveals a score and every other blurred score of the same game on this page
  * (both final scores and the quarter scores, #60), so one confirm is enough.
- * The game's winner arrow comes back too.
+ * The game's winner arrow (and the homepage strip's colors, #62) come back too.
  * An element without a game ID is revealed on its own.
  */
 export function revealGame(element: Element, root: ParentNode = document): void {
@@ -64,7 +78,8 @@ export function revealGame(element: Element, root: ParentNode = document): void 
   revealElement(element);
   if (!gameId) return;
 
-  for (const other of root.querySelectorAll(`${BLURRED_SELECTOR}, [${HIDDEN_ATTRIBUTE}]`)) {
+  const gameParts = `${BLURRED_SELECTOR}, [${HIDDEN_ATTRIBUTE}], [${NEUTRAL_ATTRIBUTE}]`;
+  for (const other of root.querySelectorAll(gameParts)) {
     if (other.getAttribute('data-ss-game-id') === gameId) revealElement(other);
   }
 }
