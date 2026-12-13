@@ -24,6 +24,7 @@ CI runs these on every pull request (`.github/workflows/typecheck.yml`):
 - asks for a permission other than `storage` or `alarms`
 - can reach a host other than the GitHub Pages schedule
 - runs its content script outside `espn.com`
+- exposes packaged files through `web_accessible_resources`
 - contains a TheSportsDB API URL or key, a `.env` file or a source map
 - mentions a URL host that isn't on the allowlist in `scripts/check-extension.mjs`
 

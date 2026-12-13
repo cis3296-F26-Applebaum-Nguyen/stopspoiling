@@ -40,6 +40,10 @@
 
 ## Before release
 
+- After #61 lands, verify quarter scores on the live scoreboard and update the
+  browser test to expect confirmation to reveal all scores for the selected game.
+  The same review identifies video thumbnails, Top Performers, and Last Play
+  text as remaining spoiler surfaces.
 - Confirm no visible flash with a live ESPN recording during a cold load and
   fast scrolling. The fixture frame samples cover the tested DOM and timings.
 - Recheck live scoreboard coverage after the ESPN schedule source in #58 is
