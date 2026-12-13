@@ -15,6 +15,7 @@ import {
 } from '@stopspoiling/shared';
 import {
   BLURRED_ATTRIBUTE,
+  HIDDEN_ATTRIBUTE,
   REVEALED_ATTRIBUTE,
 } from '@/lib/reveal';
 
@@ -40,10 +41,21 @@ export const ESPN_SCORE_SELECTOR = [
   '[data-testid="score"]',
 ].join(', ');
 
+/** Quarter (and overtime) scores on the NBA scoreboard. They add up to the final score. */
+export const ESPN_LINE_SCORE_SELECTOR = '.ScoreboardScoreCell__Value';
+
+/** The arrow ESPN shows next to the winner of a finished game, on the scoreboard and in the score strip. */
+export const ESPN_WINNER_ICON_SELECTOR =
+  '.ScoreboardScoreCell__WinnerIcon, .ScoreCell__WinnerIcon';
+
 export interface EspnGameBlock {
   container: HTMLElement;
   teamNames: [string, string];
   scoreElements: [HTMLElement, HTMLElement];
+  /** Quarter scores. Hidden with the final score, but not used for matching. */
+  lineScoreElements: HTMLElement[];
+  /** Winner arrows. Hidden (not blurred) while the game is protected. */
+  winnerIcons: Element[];
   normalizedText: string;
 }
 
@@ -94,6 +106,10 @@ export function readEspnGameBlock(
     container,
     teamNames: [teamNames[0]!, teamNames[1]!],
     scoreElements: [scoreElements[0]!, scoreElements[1]!],
+    lineScoreElements: [
+      ...container.querySelectorAll<HTMLElement>(ESPN_LINE_SCORE_SELECTOR),
+    ],
+    winnerIcons: [...container.querySelectorAll(ESPN_WINNER_ICON_SELECTOR)],
     normalizedText,
   };
 }
@@ -193,7 +209,7 @@ export function matchScheduleGame(
 }
 
 function clearProtection(block: EspnGameBlock): void {
-  for (const score of block.scoreElements) {
+  for (const score of [...block.scoreElements, ...block.lineScoreElements]) {
     // Only undo what we added, so ESPN's own attributes stay alone.
     if (!score.hasAttribute(BLURRED_ATTRIBUTE)) continue;
     score.removeAttribute(BLURRED_ATTRIBUTE);
@@ -203,6 +219,23 @@ function clearProtection(block: EspnGameBlock): void {
     score.removeAttribute('aria-label');
     score.removeAttribute('tabindex');
   }
+
+  for (const icon of block.winnerIcons) {
+    if (!icon.hasAttribute(HIDDEN_ATTRIBUTE)) continue;
+    icon.removeAttribute(HIDDEN_ATTRIBUTE);
+    icon.removeAttribute('data-ss-game-id');
+  }
+}
+
+/**
+ * A user-confirmed temporary reveal remains visible until page reload,
+ * but only for the same game. ESPN can reuse an element for another one.
+ */
+function keepReveal(element: Element, gameId: string): boolean {
+  if (!element.hasAttribute(REVEALED_ATTRIBUTE)) return false;
+  if (element.getAttribute('data-ss-game-id') === gameId) return true;
+  element.removeAttribute(REVEALED_ATTRIBUTE);
+  return false;
 }
 
 /**
@@ -253,13 +286,21 @@ export function applyEspnProtection(
 
     // The page layout already says these two elements are this game's scores,
     // so no text matching is needed (ESPN's score strip uses abbreviations).
-    for (const score of block.scoreElements) {
-      // A user-confirmed temporary reveal remains visible until page reload.
-      if (score.hasAttribute(REVEALED_ATTRIBUTE)) continue;
+    // Quarter scores add up to the final score, so they are hidden too (#60).
+    for (const score of [...block.scoreElements, ...block.lineScoreElements]) {
+      if (keepReveal(score, game.id)) continue;
 
       score.setAttribute(BLURRED_ATTRIBUTE, '');
       score.setAttribute('data-ss-game-id', game.id);
       score.setAttribute('data-ss-reason', 'score');
+    }
+
+    // The winner arrow gives the result away too, so hide it.
+    for (const icon of block.winnerIcons) {
+      if (keepReveal(icon, game.id)) continue;
+
+      icon.setAttribute(HIDDEN_ATTRIBUTE, '');
+      icon.setAttribute('data-ss-game-id', game.id);
     }
 
     protectedGames += 1;

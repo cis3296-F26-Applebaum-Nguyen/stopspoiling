@@ -24,6 +24,7 @@ CI runs these on every pull request (`.github/workflows/typecheck.yml`):
 - asks for a permission other than `storage` or `alarms`
 - can reach a host other than the GitHub Pages schedule
 - runs its content script outside `espn.com`
+- exposes packaged files through `web_accessible_resources`
 - contains a TheSportsDB API URL or key, a `.env` file or a source map
 - mentions a URL host that isn't on the allowlist in `scripts/check-extension.mjs`
 
@@ -60,7 +61,7 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 
 | ID | Check | Owner | How |
 | --- | --- | --- | --- |
-| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that score. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
+| REQ-4.1 | Clicking a blurred score asks for confirmation. Confirming reveals only that game's scores (final and quarter scores) on this page. Cancelling reveals nothing. Works with the keyboard. | #29 | Feature tests + manual |
 | REQ-4.2 | After a reveal, the game is not marked watched and other tabs stay blurred. Reloading the page blurs it again. | #29 | Manual |
 
 ## Pause (FEAT-5)
@@ -90,3 +91,52 @@ Changing those allowlists should be a deliberate part of the PR that needs it.
 | `yarn zip` from a clean clone produces the release zip. Its contents match `apps/extension/.output/chrome-mv3`, with no settings, keys or dependencies. | #37 | Manual |
 | Unzip into a new folder, load it in a clean Chrome profile, and run every manual check above against the published schedule. | #37 | Manual |
 | Record the tested commit, Chrome version, results and known limitations in the release notes. | #37 | Manual |
+
+### Repeatable browser integration check
+
+Build with the Node version in `.nvmrc` and the Yarn version in `package.json`.
+From a clean checkout, run:
+
+```sh
+yarn install --frozen-lockfile
+yarn typecheck
+yarn test
+yarn build
+yarn check:extension
+yarn zip
+
+verify_dir="$(mktemp -d)"
+unzip -q apps/extension/.output/*-chrome.zip -d "$verify_dir/extension"
+diff -r apps/extension/.output/chrome-mv3 "$verify_dir/extension"
+yarn check:extension "$verify_dir/extension"
+shasum -a 256 apps/extension/.output/*-chrome.zip
+
+npm install --prefix "$verify_dir/tools" playwright@1.58.2
+export PLAYWRIGHT_BROWSERS_PATH="$verify_dir/browsers"
+"$verify_dir/tools/node_modules/.bin/playwright" install chromium --no-shell
+node scripts/verify-mvp-browser.mjs \
+  "$verify_dir/extension" "$verify_dir/tools/node_modules/playwright/index.mjs"
+```
+
+The script installs the extracted extension in a temporary Chrome for Testing
+profile. It serves a controlled schedule and ESPN scoreboard, exercises the
+popup across two tabs, samples score styles on load and when scrolling to
+newly inserted scores, simulates an unreachable feed, and restarts the browser
+with the same profile. It checks the storage keys and the extension's observed
+HTTP requests. Playwright is installed outside the repository, and the script
+removes its disposable profile after the run.
+
+Rerun the checklist with the published schedule and real ESPN layouts before
+release. For the live check, use a team with a recent game present in both the
+schedule and the page. A working popup or a synthetic fixture cannot establish
+coverage of today's games or prove that a score never flashed.
+
+### Demo
+
+1. Extract the ZIP and choose **Load unpacked** in `chrome://extensions`.
+2. Open two tabs on the NBA scoreboard. In the popup, refresh the schedule and
+   add a team with a recent game visible on the scoreboard.
+3. Show that the game is blurred in both tabs. Mark it watched in the popup,
+   then unwatched, and show both tabs restore protection.
+4. Reveal the game's scores after confirming. Reload the tab to restore
+   protection, and show that the other tab stayed blurred.

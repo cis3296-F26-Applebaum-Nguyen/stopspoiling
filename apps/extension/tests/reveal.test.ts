@@ -125,3 +125,64 @@ describe('page pause state (REQ-5.1)', () => {
     expect(applyPauseState({ pausedGlobally: false, pausedSites: ['www.espn.com'] }, 'espn.com')).toBe(false);
   });
 });
+
+describe('reveal a whole game (#60)', () => {
+  const GAME_FIXTURE = `
+    <section class="Scoreboard">
+      <div data-ss-blurred data-ss-game-id="espn:1" id="q1">21</div>
+      <div data-ss-blurred data-ss-game-id="espn:1" id="q2">28</div>
+      <div data-ss-blurred data-ss-game-id="espn:1" id="t1">93</div>
+      <div data-ss-blurred data-ss-game-id="espn:1" id="t2">125</div>
+    </section>
+    <section class="ScoreCell">
+      <span data-ss-blurred data-ss-game-id="espn:1" id="strip">93</span>
+      <span data-ss-blurred data-ss-game-id="espn:2" id="other">99</span>
+    </section>`;
+
+  it("one confirm reveals every score of that game on the page, and nothing else", async () => {
+    document.body.innerHTML = GAME_FIXTURE;
+    const confirm = vi.fn(() => true);
+    uninstall();
+    uninstall = installReveal(document, { confirm });
+    prepareBlurred(document);
+
+    el('q1').click();
+    await flush();
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    for (const id of ['q1', 'q2', 't1', 't2', 'strip']) {
+      expect(isBlurred(id)).toBe(false);
+      expect(el(id).hasAttribute('data-ss-revealed')).toBe(true);
+    }
+    expect(isBlurred('other')).toBe(true);
+  });
+
+  it('reveals nothing when cancelled', async () => {
+    document.body.innerHTML = GAME_FIXTURE;
+    uninstall();
+    uninstall = installReveal(document, { confirm: () => false });
+
+    el('t1').click();
+    await flush();
+
+    expect(['q1', 'q2', 't1', 't2', 'strip', 'other'].every(isBlurred)).toBe(true);
+  });
+});
+
+describe('reveal brings back the winner arrow (#60)', () => {
+  it("shows the same game's hidden arrow, but not another game's", async () => {
+    document.body.innerHTML = `
+      <div data-ss-blurred data-ss-game-id="espn:1" id="score">136</div>
+      <svg data-ss-hidden data-ss-game-id="espn:1" id="arrow"></svg>
+      <svg data-ss-hidden data-ss-game-id="espn:2" id="other-arrow"></svg>`;
+    uninstall();
+    uninstall = installReveal(document, { confirm: () => true });
+
+    el('score').click();
+    await flush();
+
+    expect(el('arrow').hasAttribute('data-ss-hidden')).toBe(false);
+    expect(el('arrow').hasAttribute('data-ss-revealed')).toBe(true);
+    expect(el('other-arrow').hasAttribute('data-ss-hidden')).toBe(true);
+  });
+});
