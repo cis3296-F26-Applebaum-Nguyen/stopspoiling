@@ -153,6 +153,88 @@ describe('watch-list dashboard', () => {
   });
 });
 
+describe('watched / unwatched button (#31)', () => {
+  const row = (gameId: string) => container.querySelector(`[data-game-id="${gameId}"]`)!;
+  const button = (gameId: string) => row(gameId).querySelector<HTMLButtonElement>('button.watched-button');
+
+  async function click(gameId: string) {
+    await act(async () => button(gameId)!.click());
+    await settle();
+  }
+
+  beforeEach(async () => {
+    await scheduleItem.setValue(makeSchedule());
+    await favoriteTeamIdsItem.setValue(['nba-phi']);
+  });
+
+  it('shows a button on a game that has started, but not on an upcoming one', async () => {
+    await renderPopup();
+    expect(button('tsdb:1')?.textContent).toBe('Mark watched');
+    expect(button('tsdb:1')?.getAttribute('aria-label')).toBe('Mark vs Boston Celtics as watched');
+    expect(button('tsdb:2')).toBeNull();
+  });
+
+  it('marks a game watched, keeps other watched games, and survives reopening', async () => {
+    await watchedGameIdsItem.setValue(['tsdb:other']);
+    await renderPopup();
+
+    await click('tsdb:1');
+    expect(await watchedGameIdsItem.getValue()).toEqual(['tsdb:other', 'tsdb:1']);
+    expect(row('tsdb:1').textContent).toContain('Watched');
+    expect(button('tsdb:1')?.textContent).toBe('Mark unwatched');
+    expect(await favoriteTeamIdsItem.getValue()).toEqual(['nba-phi']);
+
+    act(() => root.unmount());
+    document.body.innerHTML = '';
+    await renderPopup();
+    expect(button('tsdb:1')?.textContent).toBe('Mark unwatched');
+  });
+
+  it('marks a game unwatched and blurs it again inside the window', async () => {
+    await watchedGameIdsItem.setValue(['tsdb:other', 'tsdb:1']);
+    await renderPopup();
+    expect(row('tsdb:1').textContent).toContain('Watched');
+
+    await click('tsdb:1');
+    expect(await watchedGameIdsItem.getValue()).toEqual(['tsdb:other']);
+    expect(row('tsdb:1').textContent).toContain('Blurred');
+    expect(button('tsdb:1')?.textContent).toBe('Mark watched');
+  });
+
+  it('shows Not blurred, not Blurred, for an unwatched game outside the window', async () => {
+    await favoriteTeamIdsItem.setValue(['nba-mia']);
+    await scheduleItem.setValue({
+      ...makeSchedule(),
+      games: [{ id: 'tsdb:old', league: 'NBA', homeTeamId: 'nba-mia', awayTeamId: 'nba-nyk', startTimeUtc: at(-100), status: 'scheduled' }],
+    });
+    await watchedGameIdsItem.setValue(['tsdb:old']);
+    await renderPopup();
+
+    await click('tsdb:old');
+    expect(row('tsdb:old').textContent).toContain('Not blurred');
+  });
+
+  it('follows watched changes made somewhere else while the popup is open', async () => {
+    await renderPopup();
+    await act(async () => {
+      await watchedGameIdsItem.setValue(['tsdb:1']);
+    });
+    await settle();
+    expect(button('tsdb:1')?.textContent).toBe('Mark unwatched');
+  });
+
+  it('says so and keeps the old state when saving fails', async () => {
+    await renderPopup();
+    vi.spyOn(watchedGameIdsItem, 'setValue').mockRejectedValueOnce(new Error('quota'));
+
+    await click('tsdb:1');
+    expect(row('tsdb:1').querySelector('[role="alert"]')?.textContent).toContain("Couldn't save");
+    expect(button('tsdb:1')?.disabled).toBe(false);
+    expect(button('tsdb:1')?.textContent).toBe('Mark watched');
+    expect(await watchedGameIdsItem.getValue()).toEqual([]);
+  });
+});
+
 describe('schedule refresh in the popup (#27)', () => {
   it('says the schedule was never downloaded on a fresh profile', async () => {
     await renderPopup(false);
