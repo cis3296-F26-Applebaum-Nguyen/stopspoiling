@@ -17,10 +17,13 @@ the current page.
 > **Project status**
 >
 > The extension protects scores on the ESPN NBA scoreboard, on team pages
-> that use the same scoreboard components, and in NBA cards in the ESPN
-> homepage and NBA landing-page score strip. Dedicated NBA game pages and
-> spoiler hints in video thumbnails, Top Performers, and Last Play text are
-> outside the coverage of this build.
+> that use the same scoreboard components, in the score strip at the top of
+> ESPN pages, and in NBA cards in the ESPN homepage and NBA landing-page
+> score strip. Dedicated NBA game pages are not covered yet.
+>
+> Some things can still give a result away: each team's win-loss record
+> (for example `(5-20)`), which changes after a game, and video thumbnails,
+> Top Performers, and Last Play text.
 > See the [ESPN coverage notes](apps/extension/ESPN-SUPPORT.md) and
 > [development setup guide](DEVELOPMENT.md).
 
