@@ -8,9 +8,21 @@ A Google Chrome extension that hides NBA scores on ESPN.com until the user has w
 
 ## Project Abstract
 
-The main users of this extension are NBA fans who want to watch games after they happen without seeing the result first. Before they press play, the final score often finds them first on ESPN.com, in a headline, on the scoreboard, or in a game recap. The user picks their teams. A schedule updater collects the NBA schedule from TheSportsDB, and the extension uses that schedule to blur scores for those games on ESPN.com. Clicking **Watched** reveals one game's results while other unwatched games stay protected. Unlike blockers that rely on typed keywords, StopSpoiling only hides the games the user cares about, for 48 hours after each game starts. The user can change this window.
+StopSpoiling is for NBA fans who want to watch games after they happen without
+seeing the score first. Pick your teams and the extension blurs protected
+scores on supported ESPN NBA layouts for 48 hours after each game starts.
+You can change the window, mark a game watched, or temporarily reveal it on
+the current page.
 
-> **Project status:** StopSpoiling is in development. The extension loads in Chrome, and the popup works: you can pick teams, see each team's previous and next game, mark games **Watched** or **Unwatched**, pause protection, change the no-spoiler window, and refresh the schedule. Blurring scores on ESPN.com is still being finished, so scores are not blurred yet. The list below describes the first version the team is building. To install, build and load it, see the [development setup guide](DEVELOPMENT.md).
+> **Project status**
+>
+> The extension protects scores on the ESPN NBA scoreboard, on team pages
+> that use the same scoreboard components, and in NBA cards in the ESPN
+> homepage and NBA landing-page score strip. Dedicated NBA game pages and
+> spoiler hints in video thumbnails, Top Performers, and Last Play text are
+> outside the coverage of this build.
+> See the [ESPN coverage notes](apps/extension/ESPN-SUPPORT.md) and
+> [development setup guide](DEVELOPMENT.md).
 
 ## High-Level Requirements
 
@@ -18,7 +30,7 @@ In the first version, a user will be able to:
 
 - Pick NBA teams to add to their **Watch List**.
 - Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
-- Browse ESPN.com with scores for unwatched games blurred.
+- Browse supported ESPN NBA layouts with scores for unwatched games blurred.
 - Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
 - Mark a game as **Watched** to show its scores again, or as **Unwatched** to blur them again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
@@ -45,11 +57,11 @@ StopSpoiling has two main parts.
   - A **matching engine** that decides what counts as a spoiler. It looks for team names and nicknames ("Sixers," "PHI"), scores ("112-108"), and result words ("wins," "beats").
   - A **background service worker** that downloads the game schedule every 3 hours and saves it in Chrome storage. If a download fails, it keeps the last good copy.
 - **Schedule updater** (Node.js, TypeScript)
-  - A scheduled GitHub Actions job pulls the NBA schedule from TheSportsDB.
+  - A scheduled GitHub Actions job pulls the NBA schedule from ESPN by default. TheSportsDB is a configurable fallback.
   - It puts every game into one shared format and publishes a `schedule.json` file on GitHub Pages.
   - API keys stay in GitHub Actions secrets and are never included in the extension, so no separate server is needed.
 
-**Data flow:** TheSportsDB → GitHub Actions → `schedule.json` on GitHub Pages → Chrome extension → ESPN.com
+**Data flow:** ESPN schedule feed → GitHub Actions → `schedule.json` on GitHub Pages → Chrome extension → ESPN.com
 
 **Testing:** Vitest unit and feature tests, plus a privacy and permissions check of the built extension (`yarn check:extension`). GitHub Actions type-checks, tests and builds every pull request. See the [MVP acceptance checklist](TESTING.md) for every check, including the ones done by hand.
 

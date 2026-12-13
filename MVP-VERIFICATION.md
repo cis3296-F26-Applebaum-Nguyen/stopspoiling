@@ -38,20 +38,56 @@
   blurred on the live NBA scoreboard. Watched and unwatched changes passed
   across two live tabs.
 
+## December 13 verification with the published ESPN feed
+
+Tested source commit `76ecf8a72f290b4632d3243164f805c7fce006f4` with Node
+22.22.3, Yarn 1.22.22 and Chrome for Testing 145.0.7632.6 on macOS arm64.
+
+- Typecheck, 279 tests, the production build and the archive privacy check
+  passed. One extension test was skipped. The extracted archive matched the
+  production build. Rebuilding produced the same SHA-256,
+  `bf5da6ff0c850623b24b9d2702d28f309318a082adf0db26ae042b1302f4ed6d`.
+- The clean-profile browser suite passed on the extracted ZIP, including
+  two-tab watched changes, pause and resume, one-confirmation reveal, cached
+  protection with an unreachable feed, and restart.
+- The live extension refreshed 83 ESPN games from the published feed generated
+  at `2026-12-13T21:25:56Z`. In two live scoreboard tabs, marking
+  `espn:401910090` watched removed blur and marking it unwatched restored blur.
+- A recording captured cold navigation to the December 12 NBA scoreboard,
+  scrolling 995 px and returning to the top. Protected scores were hidden or
+  blurred in the 8 sampled cold-load frames and all 20 sampled frames through
+  the scroll and return. The fixture check separately covered dynamically
+  inserted scores. A separate fixture test inserted 100 cards, checked all 200
+  score cells in one observer callback, and verified that disconnecting the
+  observer stopped further callbacks.
+
+[Live scoreboard recording](test-evidence/scoreboard-76ecf8a-cold-load-scroll.webm)
+
+## Verification after the homepage score strip merged
+
+- The ZIP contains the extension from `main` at `1e9bb77`. Typecheck, build,
+  archive privacy, and clean-profile browser checks passed. The combined
+  suite with this PR's observer test had 294 passing tests and one skip.
+- Rebuilding the ZIP under Node 22.22.3 produced the same SHA-256,
+  `183610e3ea88143e641d322c0685d433b563984f955df179f579609bc99096fa`.
+- With the live 83-game ESPN schedule and saved homepage markup, NBA scores
+  blurred, winner hints were hidden, one confirmation revealed the selected
+  game, and the college card stayed unchanged. The PR author separately
+  confirmed live homepage and NBA-page coverage in #63.
+- On the live NBA scoreboard, no protected score was unblurred in the
+  19 sampled cold-load frames or the 31 total frames sampled through a
+  995 px scroll and return. Watched and unwatched changes worked across two
+  live tabs.
+
 ## Before release
 
-- After #61 lands, verify quarter scores on the live scoreboard and update the
-  browser test to expect confirmation to reveal all scores for the selected game.
-  The same review identifies video thumbnails, Top Performers, and Last Play
-  text as remaining spoiler surfaces.
-- Confirm no visible flash with a live ESPN recording during a cold load and
-  fast scrolling. The fixture frame samples cover the tested DOM and timings.
-- Recheck live scoreboard coverage after the ESPN schedule source in #58 is
-  published. The observed TheSportsDB feed contained 23 games, and the dated
-  December 11 scoreboard probe did not demonstrate a protected match. Avoid
-  inferring broader coverage from the single successful live match.
-- The ESPN adapter documentation identifies NBA game pages as a follow-up to
-  #53. The current checklist includes game pages in REQ-1.3. Confirm launch
-  scope with the feature owner before marking that row complete.
-- Record the final commit, browser version, live test results, known limitations,
-  and verified ZIP location. The baseline archive is for integration testing.
+- [PR #53](https://github.com/cis3296-F26-Applebaum-Nguyen/stopspoiling/pull/53)
+  deferred dedicated NBA game pages. The acceptance checklist now reflects
+  that decision. Game-page protection remains follow-up work.
+- Review the release evidence and note that ESPN may serve different layouts.
+  The live cold-load recording covers the NBA scoreboard. The homepage test
+  uses the captured ESPN markup.
+- Document the known limitations. Video thumbnails, Top Performers, and Last
+  Play text can still reveal results. Switching from TheSportsDB to ESPN
+  uses new game IDs, so previously saved watched marks do not carry over.
+- Record the final source commit, test results, and verified ZIP location.
