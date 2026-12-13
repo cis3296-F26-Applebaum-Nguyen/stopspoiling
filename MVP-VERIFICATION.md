@@ -23,18 +23,25 @@
 | Permissions, storage, and requests | The build requested `storage` and `alarms`, used ESPN-only content scripts, and allowed the GitHub Pages schedule host. The exercised flows stored only schedule data, refresh metadata, settings, and watched game IDs. Observed extension HTTP requests were for `schedule.json` and carried no cookies or referrer. |
 | Published feed and live ESPN | The real extension refreshed 23 games from the published feed generated at `2026-12-12T23:25:26Z`. Two matching score elements blurred on the live NBA scoreboard. Watched and unwatched changes updated both live tabs. |
 
-## Score-flash candidate
+## Integrated score-flash build
 
-The extracted ZIP from PR #54 at `ca91c9c` passed the same browser integration
-and archive privacy checks. This covers the normal protection flow with the
-early-hide change applied, including new score elements in an already open
-tab. Cold-load and scrolling evidence still belongs in the final test record.
+- Rebuilt after #54 merged into `main` at `777120c`. Typecheck, 239 tests
+  with one skip, the production build, and the extracted archive privacy
+  check passed.
+- Two builds under Node 22.22.3 produced the same archive SHA-256,
+  `a005f595346ff85ea31d047ef5effdb882c5f394e8fc769d5483b3db0db8b8bc`.
+- The clean-profile integration check passed. It sampled the computed styles
+  of scores visible in the viewport during the first fixture navigation and
+  after scrolling to a newly inserted score block. In both cases the scores
+  were hidden or blurred in all three sampled frames.
+- With the still-published TheSportsDB schedule, four matching score elements
+  blurred on the live NBA scoreboard. Watched and unwatched changes passed
+  across two live tabs.
 
 ## Before release
 
-- Rerun the full checklist on integrated `main` after #54 lands. Attach the
-  cold-load and scrolling evidence from #36. The browser check above verifies
-  eventual protection after DOM insertion and cannot determine first paint.
+- Confirm no visible flash with a live ESPN recording during a cold load and
+  fast scrolling. The fixture frame samples cover the tested DOM and timings.
 - Recheck live scoreboard coverage after the ESPN schedule source in #58 is
   published. The observed TheSportsDB feed contained 23 games, and the dated
   December 11 scoreboard probe did not demonstrate a protected match. Avoid

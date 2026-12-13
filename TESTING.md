@@ -119,7 +119,8 @@ node scripts/verify-mvp-browser.mjs \
 
 The script installs the extracted extension in a temporary Chrome for Testing
 profile. It serves a controlled schedule and ESPN scoreboard, exercises the
-popup across two tabs, simulates an unreachable feed, and restarts the browser
+popup across two tabs, samples score styles on load and when scrolling to
+newly inserted scores, simulates an unreachable feed, and restarts the browser
 with the same profile. It checks the storage keys and the extension's observed
 HTTP requests. Playwright is installed outside the repository, and the script
 removes its disposable profile after the run.

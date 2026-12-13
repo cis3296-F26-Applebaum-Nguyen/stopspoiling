@@ -66,6 +66,37 @@ async function expectBlur(page, count) {
     document.querySelectorAll(blur).length === count, { blur, count });
 }
 
+// Sample visible score styles before paint on each animation frame. This
+// detects exposure on the fixture during the frames the browser sampled.
+async function sampleScoreFrames(page) {
+  await page.addInitScript((selector) => {
+    const evidence = { frames: 0, unblurredFrames: 0 };
+    window.scoreFrameEvidence = evidence;
+    function sample() {
+      const inView = [...document.querySelectorAll(selector)].filter((score) => {
+        const rect = score.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight;
+      });
+      if (inView.length) {
+        evidence.frames++;
+        if (inView.some((score) => {
+          const style = getComputedStyle(score);
+          return style.visibility === 'visible' && !style.filter.startsWith('blur(');
+        })) evidence.unblurredFrames++;
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  }, scores);
+}
+
+async function expectProtectedFrames(page, phase) {
+  await page.waitForFunction(() => window.scoreFrameEvidence?.frames >= 3);
+  const { frames, unblurredFrames } = await page.evaluate(() => window.scoreFrameEvidence);
+  assert.equal(unblurredFrames, 0, `${phase}: scores exposed in ${unblurredFrames} of ${frames} sampled frames`);
+  console.log(`PASS ${phase}: no unblurred scores in ${frames} sampled frames`);
+}
+
 try {
   await launch();
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker', { timeout: 15_000 });
@@ -88,9 +119,11 @@ try {
   assert.doesNotMatch(await popup.locator('body').innerText(), /\b(?:112|108)\b/);
   const first = await context.newPage();
   const second = await context.newPage();
+  await sampleScoreFrames(second);
   await Promise.all([first.goto(scoreboardUrl), second.goto(scoreboardUrl)]);
   await Promise.all([expectBlur(first, 2), expectBlur(second, 2)]);
   assert.match(await first.locator(scores).first().evaluate((el) => getComputedStyle(el).filter), /^blur\(/);
+  await expectProtectedFrames(second, 'first scoreboard load');
 
   await popup.getByRole('button', { name: /mark .* as watched/i }).click();
   await Promise.all([expectBlur(first, 0), expectBlur(second, 0)]);
@@ -155,11 +188,18 @@ try {
     assert.equal(headers.cookie, undefined);
     assert.equal(headers.referer, undefined);
   }
-  await first.locator('.ScoreCell').evaluate((block, fixture) => {
+  await second.bringToFront();
+  await second.locator('.ScoreCell').evaluate((block, fixture) => {
+    const spacer = document.createElement('div');
+    spacer.style.height = '4000px';
     const parsed = new DOMParser().parseFromString(fixture, 'text/html');
-    block.after(parsed.querySelector('.ScoreCell'));
+    const inserted = parsed.querySelector('.ScoreCell');
+    block.after(spacer, inserted);
+    Object.assign(window.scoreFrameEvidence, { frames: 0, unblurredFrames: 0 });
+    inserted.scrollIntoView();
   }, html);
-  await expectBlur(first, 4);
+  await expectBlur(second, 4);
+  await expectProtectedFrames(second, 'insertion during scroll');
   console.log('PASS cached protection after a failed refresh, dynamic insertion, storage, and network');
 
   await popup.getByRole('button', { name: /mark .* as watched/i }).click();
