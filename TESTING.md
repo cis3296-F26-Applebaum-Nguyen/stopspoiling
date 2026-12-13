@@ -138,5 +138,5 @@ coverage of today's games or prove that a score never flashed.
    add a team with a recent game visible on the scoreboard.
 3. Show that the game is blurred in both tabs. Mark it watched in the popup,
    then unwatched, and show both tabs restore protection.
-4. Reveal one score after confirming. Reload the tab to restore protection,
-   and show that the other tab stayed blurred.
+4. Reveal the game's scores after confirming. Reload the tab to restore
+   protection, and show that the other tab stayed blurred.

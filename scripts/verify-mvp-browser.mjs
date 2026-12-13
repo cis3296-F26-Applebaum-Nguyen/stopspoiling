@@ -137,7 +137,8 @@ try {
   await expectBlur(first, 2);
   first.once('dialog', (dialog) => dialog.accept());
   await first.keyboard.press('Enter');
-  await expectBlur(first, 1);
+  // One confirm reveals both of the game's scores (#60).
+  await expectBlur(first, 0);
   await expectBlur(second, 2);
   await first.reload();
   await expectBlur(first, 2);
