@@ -4,7 +4,8 @@
  * It never shows scores, winners or result text.
  */
 import { addFavoriteTeam, removeFavoriteTeam, setGameWatched } from '@/lib/extension-storage';
-import ProtectionControls from './ProtectionControls';
+import { isPaused } from '@stopspoiling/shared';
+import ProtectionControls, { useCurrentEspnSite } from './ProtectionControls';
 import RefreshStatus from './RefreshStatus';
 import TeamCard from './TeamCard';
 import TeamPicker from './TeamPicker';
@@ -20,42 +21,48 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
   const { loading, settings, favoriteTeamIds, watchedGameIds, schedule, usingSample, now } =
     usePopupData(useSampleWhenEmpty);
 
+  const site = useCurrentEspnSite();
+  const paused = isPaused(settings, site ?? undefined);
+  const firstRun = favoriteTeamIds.length === 0;
+
   return (
     <main className="popup">
-      <header>
+      <header className="brand">
         <h1>StopSpoiling</h1>
-        <p className="sites">Blocks NBA scores on ESPN</p>
+        <p className="sites">NBA score protection for ESPN</p>
       </header>
 
       {loading ? (
-        <p className="empty">Loading...</p>
+        <p className="empty loading">Loading...</p>
       ) : (
         <>
-          <ProtectionControls settings={settings} hasSchedule={schedule !== null} />
-          <RefreshStatus />
           {schedule === null && (
             <p className="warning" role="alert">
               <strong>Spoilers Ahead!</strong> No game schedule has loaded yet, so scores are not
-              blurred.
+              blurred. Select Refresh to try again.
             </p>
           )}
           {usingSample && <p className="note">Showing sample games (development only).</p>}
 
+          {(!firstRun || paused) && (
+            <ProtectionControls settings={settings} hasSchedule={schedule !== null} site={site} />
+          )}
           <TeamPicker
             favoriteTeamIds={favoriteTeamIds}
+            hours={settings.spoilerWindowHours}
             onAdd={(teamId) => void addFavoriteTeam(teamId)}
           />
 
-          {favoriteTeamIds.length === 0 ? (
-            <p className="empty">
-              You have no teams yet. Add a team above to hide its scores on ESPN.
-            </p>
-          ) : (
+          {!firstRun && !paused && schedule !== null && (
+            <p className="watch-hint">Mark a game watched to show its score on ESPN.</p>
+          )}
+          {!firstRun && (
             <ul className="team-list">
               {favoriteTeamIds.map((teamId) => (
                 <TeamCard
                   key={teamId}
                   teamId={teamId}
+                  paused={paused}
                   games={schedule?.games ?? []}
                   watchedGameIds={watchedGameIds}
                   now={now}
@@ -66,12 +73,13 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
               ))}
             </ul>
           )}
+          <RefreshStatus />
         </>
       )}
 
-      <footer>
+      <footer className="sr-only">
         <p className="status" role="status">
-          <span aria-hidden="true">✓</span> Extension loaded (v{version})
+          Extension loaded (v{version})
         </p>
       </footer>
     </main>

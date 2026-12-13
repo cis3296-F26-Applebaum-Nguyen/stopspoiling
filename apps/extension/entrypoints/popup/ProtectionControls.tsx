@@ -11,6 +11,7 @@ import { SITE_MESSAGE, type SiteInfo } from '@/lib/page-state';
 
 interface Props {
   settings: Settings;
+  site: string | null;
   /** False when no schedule is loaded: then nothing is blurred, so never say "Active" (NFR-7). */
   hasSchedule: boolean;
 }
@@ -20,8 +21,7 @@ interface Props {
  * and the spoiler-window setting (REQ-1.5).
  * Pausing only changes the pause fields: teams, window and watched games stay.
  */
-export default function ProtectionControls({ settings, hasSchedule }: Props) {
-  const site = useCurrentEspnSite();
+export default function ProtectionControls({ settings, hasSchedule, site }: Props) {
   const paused = isPaused(settings, site ?? undefined);
   const sitePaused = site !== null && isSitePaused(settings, site);
 
@@ -39,21 +39,32 @@ export default function ProtectionControls({ settings, hasSchedule }: Props) {
         className={`protection-state ${paused ? 'is-paused' : hasSchedule ? 'is-active' : 'is-off'}`}
         role="status"
       >
-        {paused ? 'Paused' : hasSchedule ? 'Active' : 'Not protecting'}
+        <span className="protection-label">{paused ? 'Paused' : hasSchedule ? 'Active' : 'Not protecting'}</span>
         <span className="protection-detail">
           {settings.pausedGlobally
-            ? ' · scores show on every site'
+            ? 'Scores show on every site'
             : sitePaused
-              ? ` · scores show on ${site}`
-              : ''}
+              ? `scores show on ${site}`
+              : hasSchedule
+                ? `${settings.favoriteTeamIds.length} ${settings.favoriteTeamIds.length === 1 ? 'team' : 'teams'} selected`
+                : 'No schedule'}
         </span>
       </p>
 
       <div className="protection-buttons">
-        <button type="button" onClick={toggleSite} disabled={site === null || settings.pausedGlobally}>
+        <button
+          type="button"
+          className={sitePaused && !settings.pausedGlobally ? 'button button-primary' : 'button'}
+          onClick={toggleSite}
+          disabled={site === null || settings.pausedGlobally}
+        >
           {sitePaused ? 'Resume on this site' : 'Pause on this site'}
         </button>
-        <button type="button" onClick={() => void updateSettings({ pausedGlobally: !settings.pausedGlobally })}>
+        <button
+          type="button"
+          className={settings.pausedGlobally ? 'button button-primary' : 'button'}
+          onClick={() => void updateSettings({ pausedGlobally: !settings.pausedGlobally })}
+        >
           {settings.pausedGlobally ? 'Resume everywhere' : 'Pause everywhere'}
         </button>
       </div>
@@ -65,7 +76,7 @@ export default function ProtectionControls({ settings, hasSchedule }: Props) {
 }
 
 /** Hostname of the active tab, if it's an ESPN page the content script runs on. */
-function useCurrentEspnSite(): string | null {
+export function useCurrentEspnSite(): string | null {
   const [site, setSite] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -107,9 +118,10 @@ function SpoilerWindowSetting({ hours }: { hours: number }) {
   }
 
   return (
-    <form className="window-setting" onSubmit={(event) => void handleSubmit(event)}>
+    <form className="window-setting" noValidate onSubmit={(event) => void handleSubmit(event)}>
       <label htmlFor="window-hours">Hide scores for</label>
       <input
+        className="field window-input"
         id="window-hours"
         type="number"
         inputMode="numeric"
@@ -119,20 +131,26 @@ function SpoilerWindowSetting({ hours }: { hours: number }) {
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value);
+          setError(null);
           setSaved(false);
         }}
-        aria-describedby="window-help"
+        aria-describedby={error ? 'window-help window-error' : 'window-help'}
+        aria-invalid={error !== null}
       />
-      <span id="window-help">hours after a game starts</span>
-      <button type="submit" disabled={draft === String(hours)}>
+      <span id="window-help">{draft === '1' ? 'hour' : 'hours'} after tipoff</span>
+      <button type="submit" className="button button-small button-primary" disabled={draft === String(hours)}>
         Save
       </button>
       {error && (
-        <p className="window-error" role="alert">
+        <p id="window-error" className="window-error" role="alert">
           {error}
         </p>
       )}
-      {saved && <span role="status">Saved</span>}
+      {saved && (
+        <span className="window-saved" role="status">
+          Saved
+        </span>
+      )}
     </form>
   );
 }
