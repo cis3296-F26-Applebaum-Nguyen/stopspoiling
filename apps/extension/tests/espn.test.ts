@@ -10,6 +10,7 @@ import {
 } from '@/lib/sites/espn';
 import { prepareBlurred, PROVISIONAL_BLUR_CSS } from '@/lib/reveal';
 import type { Schedule, Settings } from '@stopspoiling/shared';
+import { HOMEPAGE_STRIP } from './espn-homepage-fixture';
 
 const SCOREBOARD_FIXTURE = `
   <main>
@@ -644,6 +645,167 @@ describe('ESPN winner hints (#60)', () => {
   });
 });
 
+describe('ESPN homepage score strip (#62)', () => {
+  const HOME_SCHEDULE: Schedule = {
+    ...SCHEDULE,
+    games: [
+      {
+        id: 'espn:401910090',
+        league: 'NBA',
+        homeTeamId: 'nba-mem',
+        awayTeamId: 'nba-mil',
+        startTimeUtc: '2026-12-12T22:00:00Z',
+        status: 'scheduled',
+      },
+      {
+        id: 'espn:401910091',
+        league: 'NBA',
+        homeTeamId: 'nba-was',
+        awayTeamId: 'nba-cha',
+        startTimeUtc: '2026-12-13T00:00:00Z',
+        status: 'scheduled',
+      },
+    ],
+  };
+
+  function applyHome(
+    overrides: Partial<{
+      schedule: Schedule;
+      favoriteTeamIds: string[];
+      watchedGameIds: string[];
+    }> = {},
+  ): number {
+    return applyEspnProtection(document, {
+      schedule: overrides.schedule ?? HOME_SCHEDULE,
+      settings: {
+        ...SETTINGS,
+        favoriteTeamIds: overrides.favoriteTeamIds ?? ['nba-mem', 'nba-was', 'nba-mia'],
+      },
+      watchedGameIds: overrides.watchedGameIds ?? [],
+      hostname: 'www.espn.com',
+      now: new Date('2026-12-13T00:30:00Z'),
+    });
+  }
+
+  const el = (id: string) => document.getElementById(id)!;
+  const blurred = (id: string) => el(id).hasAttribute('data-ss-blurred');
+  const neutral = (id: string) => el(id).hasAttribute('data-ss-neutral');
+
+  beforeEach(() => {
+    document.body.innerHTML = HOMEPAGE_STRIP;
+  });
+
+  it('reads NBA cards by their abbreviations and skips other leagues', () => {
+    const games = findEspnGameBlocks(document);
+
+    expect(games.map((game) => game.container.id)).toEqual(['live', 'final']);
+    expect(games[0]?.teamNames).toEqual(['CHA', 'WSH']);
+    expect(games[1]?.normalizedText).toBe('MIL 103-136 MEM');
+  });
+
+  it('blurs both scores of a followed game, live or final', () => {
+    expect(applyHome()).toBe(2);
+
+    for (const id of ['cha-score', 'wsh-score', 'mil-score', 'mem-score']) {
+      expect(blurred(id)).toBe(true);
+    }
+    expect(el('mem-score').getAttribute('data-ss-game-id')).toBe('espn:401910090');
+    expect(el('cha-score').getAttribute('data-ss-game-id')).toBe('espn:401910091');
+  });
+
+  it('leaves a college game alone even when its abbreviation is an NBA team', () => {
+    applyHome();
+
+    expect(blurred('college-score')).toBe(false);
+    expect(neutral('college-team')).toBe(false);
+  });
+
+  it('removes the winner arrow and the gray loser from team rows', () => {
+    applyHome();
+
+    expect(neutral('mil-team')).toBe(true);
+    expect(neutral('mem-team')).toBe(true);
+    // The rows stay visible: only the CSS hints go.
+    expect(el('mem-team').hasAttribute('data-ss-hidden')).toBe(false);
+  });
+
+  it('gives both teams one color, so the grayed-out loser does not show', () => {
+    const style = document.createElement('style');
+    // The colors ESPN used on Dec 12.
+    style.textContent = `
+      .cscore_truncate, .cscore_score { color: rgb(29, 30, 31); }
+      .cscore_item--loser .cscore_truncate,
+      .cscore_item--loser .cscore_score { color: rgb(165, 166, 167); }
+      ${PROVISIONAL_BLUR_CSS}
+    `;
+    document.head.append(style);
+    try {
+      applyHome();
+
+      const colors = ['mil-names', 'mem-names', 'mil-score', 'mem-score'].map(
+        (id) => getComputedStyle(el(id)).color,
+      );
+      expect(new Set(colors).size).toBe(1);
+    } finally {
+      style.remove();
+    }
+  });
+
+  it("matches by ESPN's game id when teams and date alone are not enough", () => {
+    const schedule: Schedule = {
+      ...HOME_SCHEDULE,
+      games: [
+        ...HOME_SCHEDULE.games,
+        { ...HOME_SCHEDULE.games[0]!, id: 'espn:999' },
+      ],
+    };
+    const block = findEspnGameBlocks(document).find((b) => b.container.id === 'final')!;
+
+    expect(matchScheduleGame(block, schedule)?.id).toBe('espn:401910090');
+  });
+
+  it("does not trust a game id whose teams don't match the card", () => {
+    const schedule: Schedule = {
+      ...HOME_SCHEDULE,
+      games: [{ ...HOME_SCHEDULE.games[0]!, homeTeamId: 'nba-phi', awayTeamId: 'nba-bos' }],
+    };
+    const block = findEspnGameBlocks(document).find((b) => b.container.id === 'final')!;
+
+    expect(matchScheduleGame(block, schedule)).toBeNull();
+  });
+
+  it("with a TheSportsDB schedule, uses the card's start time to tell repeated matchups apart", () => {
+    const schedule: Schedule = {
+      ...HOME_SCHEDULE,
+      games: [
+        { ...HOME_SCHEDULE.games[1]!, id: 'tsdb:earlier', startTimeUtc: '2026-11-01T00:00:00Z' },
+        { ...HOME_SCHEDULE.games[1]!, id: 'tsdb:2001' },
+      ],
+    };
+    const block = findEspnGameBlocks(document).find((b) => b.container.id === 'live')!;
+
+    expect(matchScheduleGame(block, schedule)?.id).toBe('tsdb:2001');
+  });
+
+  it('shows the scores and colors again when the game is marked watched', () => {
+    applyHome();
+    applyHome({ watchedGameIds: ['espn:401910090'] });
+
+    expect(blurred('mem-score')).toBe(false);
+    expect(neutral('mem-team')).toBe(false);
+    expect(el('mem-team').hasAttribute('data-ss-game-id')).toBe(false);
+    // The other game stays protected.
+    expect(blurred('cha-score')).toBe(true);
+  });
+
+  it('leaves unfollowed games alone', () => {
+    expect(applyHome({ favoriteTeamIds: ['nba-mem'] })).toBe(1);
+
+    expect(blurred('cha-score')).toBe(false);
+    expect(neutral('cha-team')).toBe(false);
+  });
+});
+
 describe('ESPN game ids (#56)', () => {
   // Shaped like the score strip on /nba/scoreboard on Dec 12, 2026: no date on the card.
   const stripCell = (espnId: number, scoreId: string) => `
@@ -677,6 +839,10 @@ describe('ESPN game ids (#56)', () => {
     ))).toBe('401910092');
     expect(espnGameId(container(
       '<div class="ScoreCell"><a href="/nba/game?gameId=401910092">Gamecast</a></div>',
+    ))).toBe('401910092');
+    // Homepage strip cards (#62).
+    expect(espnGameId(container(
+      '<div class="cscore nba" data-id="401910092"><a class="cscore_link" href="/nba/game?gameId=401910092"></a></div>',
     ))).toBe('401910092');
   });
 
