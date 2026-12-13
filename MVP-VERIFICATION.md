@@ -65,8 +65,9 @@ Tested source commit `76ecf8a72f290b4632d3243164f805c7fce006f4` with Node
 
 ## Before release
 
-- REQ-1.3 includes dedicated NBA game pages. The adapter defers those pages.
-  Confirm launch scope and align the checklist before signing off #37.
+- [PR #53](https://github.com/cis3296-F26-Applebaum-Nguyen/stopspoiling/pull/53)
+  deferred dedicated NBA game pages. The acceptance checklist now reflects
+  that decision. Game-page protection remains follow-up work.
 - If the homepage strip is included, verify it on the final build after #63
   lands. Run the cold-load and scrolling checks on the layouts included at
   launch.
