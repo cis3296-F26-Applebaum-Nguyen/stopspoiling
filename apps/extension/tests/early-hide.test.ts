@@ -148,6 +148,36 @@ describe('early score hiding (#36)', () => {
     stop();
   });
 
+  it('checks a batch of 100 new cards in one scan and stops after disconnect', async () => {
+    scan();
+    let scans = 0;
+    const feed = document.getElementById('feed')!;
+    const stop = observeEspnChanges(feed, () => {
+      scans += 1;
+      scan();
+    });
+    const card = '<article class="ScoreCell">' +
+      '<span class="ScoreCell__TeamName">Lakers</span>' +
+      '<span class="ScoreCell__Score">99</span>' +
+      '<span class="ScoreCell__TeamName">Heat</span>' +
+      '<span class="ScoreCell__Score">101</span></article>';
+    try {
+      for (let i = 0; i < 100; i += 1) feed.insertAdjacentHTML('beforeend', card);
+      expect(document.querySelectorAll(UNCHECKED_SCORE_SELECTOR)).toHaveLength(200);
+
+      await flushObserver();
+
+      expect(document.querySelectorAll(UNCHECKED_SCORE_SELECTOR)).toHaveLength(0);
+      expect(scans).toBe(1);
+    } finally {
+      stop();
+    }
+
+    feed.insertAdjacentHTML('beforeend', card);
+    await flushObserver();
+    expect(scans).toBe(1);
+  });
+
   it('does not carry a temporary reveal over to a different game', () => {
     scan();
 

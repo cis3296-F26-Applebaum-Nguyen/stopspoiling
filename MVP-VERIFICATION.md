@@ -38,20 +38,39 @@
   blurred on the live NBA scoreboard. Watched and unwatched changes passed
   across two live tabs.
 
+## December 13 verification with the published ESPN feed
+
+Tested source commit `76ecf8a72f290b4632d3243164f805c7fce006f4` with Node
+22.22.3, Yarn 1.22.22 and Chrome for Testing 145.0.7632.6 on macOS arm64.
+
+- Typecheck, 279 tests, the production build and the archive privacy check
+  passed. One extension test was skipped. The extracted archive matched the
+  production build. Rebuilding produced the same SHA-256,
+  `bf5da6ff0c850623b24b9d2702d28f309318a082adf0db26ae042b1302f4ed6d`.
+- The clean-profile browser suite passed on the extracted ZIP, including
+  two-tab watched changes, pause and resume, one-confirmation reveal, cached
+  protection with an unreachable feed, and restart.
+- The live extension refreshed 83 ESPN games from the published feed generated
+  at `2026-12-13T21:25:56Z`. In two live scoreboard tabs, marking
+  `espn:401910090` watched removed blur and marking it unwatched restored blur.
+- A recording captured cold navigation to the December 12 NBA scoreboard,
+  scrolling 995 px and returning to the top. Protected scores were hidden or
+  blurred in the 8 sampled cold-load frames and all 20 sampled frames through
+  the scroll and return. The fixture check separately covered dynamically
+  inserted scores. A separate fixture test inserted 100 cards, checked all 200
+  score cells in one observer callback, and verified that disconnecting the
+  observer stopped further callbacks.
+
+[Live scoreboard recording](test-evidence/scoreboard-76ecf8a-cold-load-scroll.webm)
+
 ## Before release
 
-- After #61 lands, verify quarter scores on the live scoreboard and update the
-  browser test to expect confirmation to reveal all scores for the selected game.
-  The same review identifies video thumbnails, Top Performers, and Last Play
-  text as remaining spoiler surfaces.
-- Confirm no visible flash with a live ESPN recording during a cold load and
-  fast scrolling. The fixture frame samples cover the tested DOM and timings.
-- Recheck live scoreboard coverage after the ESPN schedule source in #58 is
-  published. The observed TheSportsDB feed contained 23 games, and the dated
-  December 11 scoreboard probe did not demonstrate a protected match. Avoid
-  inferring broader coverage from the single successful live match.
-- The ESPN adapter documentation identifies NBA game pages as a follow-up to
-  #53. The current checklist includes game pages in REQ-1.3. Confirm launch
-  scope with the feature owner before marking that row complete.
-- Record the final commit, browser version, live test results, known limitations,
-  and verified ZIP location. The baseline archive is for integration testing.
+- REQ-1.3 includes dedicated NBA game pages. The adapter defers those pages.
+  Confirm launch scope and align the checklist before signing off #37.
+- If the homepage strip is included, verify it on the final build after #63
+  lands. Run the cold-load and scrolling checks on the layouts included at
+  launch.
+- Document the known limitations. Video thumbnails, Top Performers, and Last
+  Play text can still reveal results. Switching from TheSportsDB to ESPN
+  uses new game IDs, so previously saved watched marks do not carry over.
+- Record the final source commit, test results, and verified ZIP location.
