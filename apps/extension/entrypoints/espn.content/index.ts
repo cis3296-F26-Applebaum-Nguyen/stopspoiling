@@ -20,6 +20,10 @@ import {
   observeEspnChanges,
 } from '@/lib/sites/espn';
 import {
+  addEarlyHideStyle,
+  markScoresChecked,
+} from '@/lib/early-hide';
+import {
   installReveal,
   prepareBlurred,
   PROVISIONAL_BLUR_CSS,
@@ -39,6 +43,8 @@ let currentState: CurrentState = {
   watchedGameIds: [],
 };
 
+// Scores stay hidden by the early-hide CSS until state has loaded.
+let stateLoaded = false;
 let boundaryTimer: ReturnType<typeof setTimeout> | null = null;
 let scanQueued = false;
 
@@ -65,6 +71,7 @@ function applyProtection(doc: Document = document): void {
   });
 
   prepareBlurred(doc);
+  if (stateLoaded) markScoresChecked(doc);
   scheduleBoundaryUpdate(doc);
 }
 
@@ -167,19 +174,27 @@ function scheduleBoundaryUpdate(doc: Document): void {
 }
 
 async function loadState(doc: Document): Promise<void> {
-  const [schedule, settings, watchedGameIds] = await Promise.all([
-    getCachedSchedule(),
-    getSettings(),
-    getWatchedGameIds(),
-  ]);
+  try {
+    const [schedule, settings, watchedGameIds] = await Promise.all([
+      getCachedSchedule(),
+      getSettings(),
+      getWatchedGameIds(),
+    ]);
 
-  currentState = {
-    schedule,
-    settings,
-    watchedGameIds,
-  };
+    currentState = {
+      schedule,
+      settings,
+      watchedGameIds,
+    };
 
-  applyPauseState(settings, location.hostname);
+    applyPauseState(settings, location.hostname);
+  } catch (error) {
+    // Without state nothing can be matched, so scores are shown rather than
+    // hidden forever.
+    console.error('StopSpoiling could not load its state', error);
+  }
+
+  stateLoaded = true;
   applyProtection(doc);
 }
 
@@ -196,6 +211,7 @@ export default defineContentScript({
     }
 
     markPageLoaded();
+    addEarlyHideStyle(document);
     addProvisionalStyle(document);
     installReveal(document);
     watchForBlurred(document);

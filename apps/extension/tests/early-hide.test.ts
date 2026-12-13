@@ -1,0 +1,180 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { Schedule, Settings } from '@stopspoiling/shared';
+import {
+  addEarlyHideStyle,
+  markScoresChecked,
+  UNCHECKED_SCORE_SELECTOR,
+} from '@/lib/early-hide';
+import { applyEspnProtection, observeEspnChanges } from '@/lib/sites/espn';
+
+const SETTINGS: Settings = {
+  favoriteTeamIds: ['nba-phi'],
+  spoilerWindowHours: 48,
+  pausedGlobally: false,
+  pausedSites: [],
+};
+
+const SCHEDULE: Schedule = {
+  schemaVersion: 1,
+  league: 'NBA',
+  generatedAt: '2026-12-07T18:00:00Z',
+  games: [
+    {
+      id: 'espn:401',
+      league: 'NBA',
+      homeTeamId: 'nba-phi',
+      awayTeamId: 'nba-bos',
+      startTimeUtc: '2026-12-07T20:00:00Z',
+      status: 'scheduled',
+    },
+    {
+      id: 'espn:501',
+      league: 'NBA',
+      homeTeamId: 'nba-phi',
+      awayTeamId: 'nba-nyk',
+      startTimeUtc: '2026-12-07T20:00:00Z',
+      status: 'scheduled',
+    },
+  ],
+};
+
+const FIXTURE = `
+  <main id="feed">
+    <article class="ScoreCell" id="protected" data-game-date="2026-12-07">
+      <span class="ScoreCell__TeamName">76ers</span>
+      <span class="ScoreCell__Score" id="phi-score">112</span>
+      <span class="ScoreCell__TeamName">Celtics</span>
+      <span class="ScoreCell__Score" id="bos-score">108</span>
+    </article>
+    <article class="ScoreCell" id="unprotected">
+      <span class="ScoreCell__TeamName">Lakers</span>
+      <span class="ScoreCell__Score" id="lal-score">99</span>
+      <span class="ScoreCell__TeamName">Heat</span>
+      <span class="ScoreCell__Score" id="mia-score">101</span>
+    </article>
+  </main>
+`;
+
+const ADDED_GAME = `
+  <article class="ScoreCell" id="added">
+    <span class="ScoreCell__TeamName">Lakers</span>
+    <span class="ScoreCell__Score" id="added-score">90</span>
+    <span class="ScoreCell__TeamName">Heat</span>
+    <span class="ScoreCell__Score">88</span>
+  </article>
+`;
+
+const flushObserver = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const score = (id: string) => document.getElementById(id)!;
+const isHidden = (id: string) => score(id).matches(UNCHECKED_SCORE_SELECTOR);
+
+/** Same order as the content script: protect, then mark checked. */
+function scan(schedule: Schedule | null = SCHEDULE): void {
+  applyEspnProtection(document, {
+    schedule,
+    settings: SETTINGS,
+    watchedGameIds: [],
+    hostname: 'www.espn.com',
+    now: new Date('2026-12-07T21:00:00Z'),
+  });
+  markScoresChecked(document);
+}
+
+beforeEach(() => {
+  document.documentElement.removeAttribute('data-stopspoiling-paused');
+  document.head.innerHTML = '';
+  document.body.innerHTML = FIXTURE;
+});
+
+describe('early score hiding (#36)', () => {
+  it('hides every score before state has loaded', () => {
+    addEarlyHideStyle(document);
+
+    expect(document.querySelectorAll('style[data-stopspoiling="early-hide"]')).toHaveLength(1);
+    for (const id of ['phi-score', 'bos-score', 'lal-score', 'mia-score']) {
+      expect(isHidden(id)).toBe(true);
+    }
+  });
+
+  it('adds the style only once', () => {
+    addEarlyHideStyle(document);
+    addEarlyHideStyle(document);
+
+    expect(document.querySelectorAll('style[data-stopspoiling="early-hide"]')).toHaveLength(1);
+  });
+
+  it('shows unprotected scores and blurs protected ones once checked', () => {
+    scan();
+
+    expect(isHidden('lal-score')).toBe(false);
+    expect(score('lal-score').hasAttribute('data-ss-blurred')).toBe(false);
+
+    expect(isHidden('phi-score')).toBe(false);
+    expect(score('phi-score').hasAttribute('data-ss-blurred')).toBe(true);
+  });
+
+  it('shows everything on a paused page', () => {
+    document.documentElement.setAttribute('data-stopspoiling-paused', '');
+
+    expect(isHidden('phi-score')).toBe(false);
+  });
+
+  it('shows scores when no schedule is available', () => {
+    scan(null);
+
+    expect(isHidden('phi-score')).toBe(false);
+    expect(score('phi-score').hasAttribute('data-ss-blurred')).toBe(false);
+  });
+
+  it('hides scores added while scrolling until the next scan', async () => {
+    scan();
+    let scans = 0;
+    const stop = observeEspnChanges(document.body, () => {
+      scans += 1;
+      scan();
+    });
+
+    document.getElementById('feed')!.insertAdjacentHTML('beforeend', ADDED_GAME);
+    expect(isHidden('added-score')).toBe(true);
+
+    await flushObserver();
+
+    expect(isHidden('added-score')).toBe(false);
+    // Our own attribute changes must not cause another scan.
+    expect(scans).toBe(1);
+
+    stop();
+  });
+
+  it('does not carry a temporary reveal over to a different game', () => {
+    scan();
+
+    const phi = score('phi-score');
+    phi.removeAttribute('data-ss-blurred');
+    phi.setAttribute('data-ss-revealed', '');
+
+    // ESPN reuses the same card for another game.
+    const teams = document.querySelectorAll('#protected .ScoreCell__TeamName');
+    teams[1]!.textContent = 'Knicks';
+    scan();
+
+    expect(phi.hasAttribute('data-ss-revealed')).toBe(false);
+    expect(phi.hasAttribute('data-ss-blurred')).toBe(true);
+    expect(phi.getAttribute('data-ss-game-id')).toBe('espn:501');
+  });
+
+  it('keeps a temporary reveal for the same game', () => {
+    scan();
+
+    const phi = score('phi-score');
+    phi.removeAttribute('data-ss-blurred');
+    phi.setAttribute('data-ss-revealed', '');
+    phi.textContent = '115';
+    scan();
+
+    expect(phi.hasAttribute('data-ss-revealed')).toBe(true);
+    expect(phi.hasAttribute('data-ss-blurred')).toBe(false);
+  });
+});
