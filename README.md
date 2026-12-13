@@ -17,10 +17,13 @@ the current page.
 > **Project status**
 >
 > The extension protects scores on the ESPN NBA scoreboard, on team pages
-> that use the same scoreboard components, and in NBA cards in the ESPN
-> homepage and NBA landing-page score strip. Dedicated NBA game pages and
-> spoiler hints in video thumbnails, Top Performers, and Last Play text are
-> outside the coverage of this build.
+> that use the same scoreboard components, in the score strip at the top of
+> ESPN pages, and in NBA cards in the ESPN homepage and NBA landing-page
+> score strip. Dedicated NBA game pages are not covered yet.
+>
+> Some things can still give a result away: each team's win-loss record
+> (for example `(5-20)`), which changes after a game, and video thumbnails,
+> Top Performers, and Last Play text.
 > See the [ESPN coverage notes](apps/extension/ESPN-SUPPORT.md) and
 > [development setup guide](DEVELOPMENT.md).
 
@@ -32,7 +35,7 @@ In the first version, a user will be able to:
 - Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
 - Browse supported ESPN NBA layouts with scores for unwatched games blurred.
 - Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
-- Mark a game as **Watched** to show its scores again, or as **Unwatched** to blur them again.
+- Click **Mark watched** to show a game's scores again, or **Mark unwatched** to blur them again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.
 - Refresh the schedule by hand with a refresh button.
@@ -43,7 +46,7 @@ For example:
 1. Jordan follows the Philadelphia 76ers. She opens the StopSpoiling popup and adds the 76ers to her Watch List.
 2. On game night, the popup shows tonight's 76ers game as their next game. She's at work, so she plans to watch the replay later.
 3. On her break she opens ESPN.com. The score for that game is blurred.
-4. At home she watches the replay. When it ends, she opens the popup and clicks **Watched** next to the game.
+4. At home she watches the replay. When it ends, she opens the popup and clicks **Mark watched** next to the game.
 5. Scores for that 76ers game now show normally. Any other game she follows that she hasn't watched yet stays hidden.
 
 ## Conceptual Design
