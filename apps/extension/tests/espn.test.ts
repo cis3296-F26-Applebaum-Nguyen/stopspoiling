@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   applyEspnProtection,
+  espnGameId,
   findEspnGameBlocks,
   matchScheduleGame,
   observeEspnChanges,
@@ -271,6 +272,8 @@ describe('ESPN score protection', () => {
     document
       .getElementById('protected-game')
       ?.removeAttribute('data-game-date');
+    // No game link either, so there is no ESPN game id to go by.
+    document.getElementById('game-link')?.remove();
 
     const repeatedSchedule: Schedule = {
       ...SCHEDULE,
@@ -455,6 +458,7 @@ describe('ESPN quarter scores (#60)', () => {
   // Shaped like a live scoreboard row on Dec 12, 2026, without images and styling classes.
   function scoreboardRow(
     id: string,
+    espnId: number,
     teams: [string, string],
     quarters: [number[], number[]],
     totals: [number, number],
@@ -473,7 +477,7 @@ describe('ESPN quarter scores (#60)', () => {
     return `
       <section class="Scoreboard" id="${id}" data-game-date="2026-12-07">
         <ul>${side(0)}${side(1)}</ul>
-        <a href="/nba/game/_/gameId/1" id="${id}-gamecast">Gamecast</a>
+        <a href="/nba/game/_/gameId/${espnId}" id="${id}-gamecast">Gamecast</a>
       </section>`;
   }
 
@@ -482,7 +486,7 @@ describe('ESPN quarter scores (#60)', () => {
     games: [
       SCHEDULE.games[0]!,
       {
-        id: 'espn:lal-mia',
+        id: 'espn:501',
         league: 'NBA',
         homeTeamId: 'nba-mia',
         awayTeamId: 'nba-lal',
@@ -499,8 +503,8 @@ describe('ESPN quarter scores (#60)', () => {
 
   beforeEach(() => {
     document.body.innerHTML =
-      scoreboardRow('phi', ['76ers', 'Celtics'], [[21, 22, 37, 13], [28, 39, 31, 27]], [93, 125]) +
-      scoreboardRow('lal', ['Lakers', 'Heat'], [[30, 25, 20, 24], [26, 27, 22, 26]], [99, 101]);
+      scoreboardRow('phi', 401, ['76ers', 'Celtics'], [[21, 22, 37, 13], [28, 39, 31, 27]], [93, 125]) +
+      scoreboardRow('lal', 501, ['Lakers', 'Heat'], [[30, 25, 20, 24], [26, 27, 22, 26]], [99, 101]);
   });
 
   it('reads quarter scores without changing how the game is matched', () => {
@@ -637,5 +641,73 @@ describe('ESPN winner hints (#60)', () => {
     } finally {
       style.remove();
     }
+  });
+});
+
+describe('ESPN game ids (#56)', () => {
+  // Shaped like the score strip on /nba/scoreboard on Dec 12, 2026: no date on the card.
+  const stripCell = (espnId: number, scoreId: string) => `
+    <div class="ScoreCell basketball nba ScoreCell--sm ScoreCell--in">
+      <a href="/nba/game/_/gameId/${espnId}">
+        <ul>
+          <li><div class="ScoreCell__TeamName">ORL</div><div class="ScoreCell__Score" id="${scoreId}">31</div></li>
+          <li><div class="ScoreCell__TeamName">PHI</div><div class="ScoreCell__Score">12</div></li>
+        </ul>
+      </a>
+    </div>`;
+
+  // The 76ers and Magic play twice within the schedule window.
+  const twoMeetings = (prefix: 'espn' | 'tsdb', first: string, second: string): Schedule => ({
+    ...SCHEDULE,
+    games: [
+      { id: `${prefix}:${first}`, league: 'NBA', homeTeamId: 'nba-phi', awayTeamId: 'nba-orl', startTimeUtc: '2026-12-07T20:00:00Z', status: 'scheduled' },
+      { id: `${prefix}:${second}`, league: 'NBA', homeTeamId: 'nba-orl', awayTeamId: 'nba-phi', startTimeUtc: '2026-12-09T20:00:00Z', status: 'scheduled' },
+    ],
+  });
+
+  const container = (html: string) => {
+    document.body.innerHTML = html;
+    return document.body.firstElementChild as HTMLElement;
+  };
+
+  it('reads the id from the scoreboard section and from game links', () => {
+    expect(espnGameId(container(stripCell(401910092, 's')))).toBe('401910092');
+    expect(espnGameId(container(
+      '<section class="Scoreboard" id="401910092"><a href="/nba/boxscore/_/gameId/401910092">Box Score</a></section>',
+    ))).toBe('401910092');
+    expect(espnGameId(container(
+      '<div class="ScoreCell"><a href="/nba/game?gameId=401910092">Gamecast</a></div>',
+    ))).toBe('401910092');
+  });
+
+  it('has no id when the page gives none, or two that disagree', () => {
+    expect(espnGameId(container('<div class="ScoreCell"></div>'))).toBeNull();
+    expect(espnGameId(container(
+      '<section class="Scoreboard" id="401910092"><a href="/nba/game/_/gameId/401910093">Gamecast</a></section>',
+    ))).toBeNull();
+  });
+
+  it('blurs a repeated matchup with no date on the card, once the schedule has ESPN ids', () => {
+    document.body.innerHTML = stripCell(401910092, 'orl-score');
+
+    const count = apply({ schedule: twoMeetings('espn', '401910092', '401910200') });
+
+    expect(count).toBe(1);
+    expect(document.getElementById('orl-score')?.getAttribute('data-ss-game-id')).toBe('espn:401910092');
+  });
+
+  it("leaves a card alone when its ESPN id isn't in the schedule, even if the teams match", () => {
+    document.body.innerHTML = stripCell(401910300, 'orl-score');
+
+    expect(apply({ schedule: twoMeetings('espn', '401910092', '401910200') })).toBe(0);
+    expect(document.getElementById('orl-score')?.hasAttribute('data-ss-blurred')).toBe(false);
+  });
+
+  it('with a TheSportsDB schedule, still matches by teams and date and skips an unclear repeat', () => {
+    document.body.innerHTML = stripCell(401910092, 'orl-score');
+    expect(apply({ schedule: twoMeetings('tsdb', '1', '2') })).toBe(0);
+
+    document.body.innerHTML = PROTECTED_FIXTURE;
+    expect(apply({ schedule: { ...SCHEDULE, games: [{ ...SCHEDULE.games[0]!, id: 'tsdb:1' }] } })).toBe(1);
   });
 });

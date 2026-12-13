@@ -177,11 +177,39 @@ function displayedDate(container: HTMLElement): string | null {
     : time.dateTime.slice(0, 10);
 }
 
+const GAME_LINK_ID = /gameId[/=](\d+)/;
+
+/**
+ * ESPN's id for the game a block shows, or null. Scoreboard games have it
+ * in the section id, and every layout has it in the game link
+ * (`/nba/game/_/gameId/401910092` or `/nba/game?gameId=401910092`).
+ * If these disagree, there is no id.
+ */
+export function espnGameId(container: HTMLElement): string | null {
+  const ids = new Set<string>();
+
+  if (container.matches('.Scoreboard') && /^\d+$/.test(container.id)) {
+    ids.add(container.id);
+  }
+  for (const link of container.querySelectorAll('a[href*="gameId"]')) {
+    const id = GAME_LINK_ID.exec(link.getAttribute('href') ?? '')?.[1];
+    if (id) ids.add(id);
+  }
+
+  return ids.size === 1 ? [...ids][0]! : null;
+}
+
+/** True once the schedule comes from ESPN's feed (#56), so ids are `espn:<id>`. */
+function usesEspnIds(schedule: Schedule): boolean {
+  return schedule.games.some((game) => game.id.startsWith('espn:'));
+}
+
 /**
  * Finds the schedule game represented by an ESPN block.
  *
- * For repeated matchups, a displayed date must identify exactly one game.
- * If the match is uncertain, nothing is hidden.
+ * Matches by ESPN's game id when the schedule has ESPN ids. Otherwise, by
+ * teams, and for repeated matchups a displayed date must identify exactly
+ * one game. If the match is uncertain, nothing is hidden.
  */
 export function matchScheduleGame(
   block: EspnGameBlock,
@@ -192,6 +220,15 @@ export function matchScheduleGame(
   const firstTeamId = teamIdFromLabel(block.teamNames[0]);
   const secondTeamId = teamIdFromLabel(block.teamNames[1]);
   if (!firstTeamId || !secondTeamId) return null;
+
+  // With ESPN ids on both sides the game is known exactly, even when the
+  // same teams play twice. A block whose id isn't in the schedule is not a
+  // scheduled game, so it is left alone. The teams must still agree.
+  const espnId = espnGameId(block.container);
+  if (espnId && usesEspnIds(schedule)) {
+    const game = schedule.games.find((g) => g.id === `espn:${espnId}`);
+    return game && sameTeams(game, firstTeamId, secondTeamId) ? game : null;
+  }
 
   let candidates = schedule.games.filter((game) =>
     sameTeams(game, firstTeamId, secondTeamId),
