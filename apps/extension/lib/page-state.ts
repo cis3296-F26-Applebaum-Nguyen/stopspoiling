@@ -1,3 +1,4 @@
+import type { BoardGame } from './scoreboard';
 import { isPaused, type Settings } from '@stopspoiling/shared';
 
 // Page-side pause state for the ESPN content script (#29, REQ-5.1).
@@ -27,6 +28,9 @@ export const SITE_MESSAGE = { type: 'stopspoiling:get-site' } as const;
 
 export interface SiteInfo {
   hostname: string;
+  scoreboard?: BoardGame[];
+  ready?: boolean;
+  practice?: boolean;
 }
 
 export function isSiteMessage(message: unknown): boolean {

@@ -17,6 +17,21 @@ export interface Settings {
   pausedSites: string[];
 }
 
+/** Only explicit saves are persisted. No scores, URLs or page text. */
+export interface SavedMatch {
+  id: string;
+  away: string;
+  home: string;
+  date: string;
+}
+
+export interface BoardPreferences {
+  hideAll: boolean;
+  saved: SavedMatch[];
+}
+
+export const DEFAULT_BOARD: BoardPreferences = { hideAll: true, saved: [] };
+
 /** What's saved in chrome.storage.local. Each field is its own key. */
 export interface LocalState {
   /** Last good schedule. null until the first successful download. */
@@ -27,6 +42,8 @@ export interface LocalState {
   lastRefreshError: string | null;
   /** Games the user marked watched. Unwatching removes the ID. */
   watchedGameIds: string[];
+  scoreboard: BoardPreferences;
+  practice: BoardPreferences & { watched: string[] };
 }
 
 export const DEFAULT_SPOILER_WINDOW_HOURS = 48;
@@ -46,6 +63,8 @@ export const DEFAULT_LOCAL_STATE: Readonly<LocalState> = Object.freeze({
   lastSuccessfulRefreshAt: null,
   lastRefreshError: null,
   watchedGameIds: [],
+  scoreboard: DEFAULT_BOARD,
+  practice: { ...DEFAULT_BOARD, watched: [] },
 });
 
 /**
@@ -61,6 +80,8 @@ export const STORAGE_KEYS = {
   lastSuccessfulRefreshAt: 'local:lastSuccessfulRefreshAt',
   lastRefreshError: 'local:lastRefreshError',
   watchedGameIds: 'local:watchedGameIds',
+  scoreboard: 'local:scoreboard',
+  practice: 'local:practice',
 } as const satisfies Record<keyof Settings | keyof LocalState, `${'sync' | 'local'}:${string}`>;
 
 const uniqueStrings = (values: string[]): string[] => [...new Set(values)];

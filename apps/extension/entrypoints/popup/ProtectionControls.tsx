@@ -14,6 +14,7 @@ interface Props {
   site: string | null;
   /** False when no schedule is loaded: then nothing is blurred, so never say "Active" (NFR-7). */
   hasSchedule: boolean;
+  boardActive?: boolean;
 }
 
 /**
@@ -21,8 +22,9 @@ interface Props {
  * and the spoiler-window setting (REQ-1.5).
  * Pausing only changes the pause fields: teams, window and watched games stay.
  */
-export default function ProtectionControls({ settings, hasSchedule, site }: Props) {
+export default function ProtectionControls({ settings, hasSchedule, site, boardActive = false }: Props) {
   const paused = isPaused(settings, site ?? undefined);
+  const protecting = hasSchedule || boardActive;
   const sitePaused = site !== null && isSitePaused(settings, site);
 
   function toggleSite() {
@@ -36,16 +38,18 @@ export default function ProtectionControls({ settings, hasSchedule, site }: Prop
   return (
     <section className="protection" aria-label="Protection">
       <p
-        className={`protection-state ${paused ? 'is-paused' : hasSchedule ? 'is-active' : 'is-off'}`}
+        className={`protection-state ${paused ? 'is-paused' : protecting ? 'is-active' : 'is-off'}`}
         role="status"
       >
-        <span className="protection-label">{paused ? 'Paused' : hasSchedule ? 'Active' : 'Not protecting'}</span>
+        <span className="protection-label">{paused ? 'Paused' : protecting ? 'Active' : 'Not protecting'}</span>
         <span className="protection-detail">
           {settings.pausedGlobally
             ? 'Scores show on every site'
             : sitePaused
               ? `scores show on ${site}`
-              : hasSchedule
+              : boardActive
+                ? 'NBA scoreboard'
+                : hasSchedule
                 ? `${settings.favoriteTeamIds.length} ${settings.favoriteTeamIds.length === 1 ? 'team' : 'teams'} selected`
                 : 'No schedule'}
         </span>
@@ -76,25 +80,30 @@ export default function ProtectionControls({ settings, hasSchedule, site }: Prop
 }
 
 /** Hostname of the active tab, if it's an ESPN page the content script runs on. */
-export function useCurrentEspnSite(): string | null {
-  const [site, setSite] = useState<string | null>(null);
+export function useCurrentEspnTab() {
+  const [tab, setTab] = useState<{ id?: number; info?: SiteInfo; checking: boolean }>({ checking: true });
   useEffect(() => {
     let active = true;
-    void (async () => {
+    let revision = 0;
+    async function check() {
+      const current = ++revision;
+      let id: number | undefined;
+      let info: SiteInfo | undefined;
       try {
-        const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-        if (tab?.id === undefined) return;
-        const info = (await browser.tabs.sendMessage(tab.id, SITE_MESSAGE)) as SiteInfo | undefined;
-        if (active && info?.hostname) setSite(info.hostname);
+        const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
+        id = currentTab?.id;
+        if (id !== undefined) info = await browser.tabs.sendMessage(id, SITE_MESSAGE);
       } catch {
-        // No content script in this tab: not an ESPN page.
+        // Pages without the content script do not answer.
       }
-    })();
-    return () => {
-      active = false;
-    };
+      if (active && current === revision) setTab({ id, info, checking: false });
+    }
+    void check();
+    // The popup can stay open on a pinned extension page while ESPN changes date.
+    const timer = setInterval(() => void check(), 2000);
+    return () => { active = false; clearInterval(timer); };
   }, []);
-  return site;
+  return tab;
 }
 
 function SpoilerWindowSetting({ hours }: { hours: number }) {

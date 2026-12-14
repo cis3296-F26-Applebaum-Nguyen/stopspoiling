@@ -1,3 +1,5 @@
+import '@/assets/scoreboard.css';
+import { boardGames, isNbaScoreboard, renderBoardControls } from '@/lib/scoreboard';
 import { getNextProtectionChange } from '@stopspoiling/engine';
 
 import {
@@ -9,9 +11,11 @@ import {
 import {
   getCachedSchedule,
   getSettings,
-  getWatchedGameIds,
+  readBoard,
+  watchBoard,
+  type BoardState,
+  type BoardAction,
   scheduleItem,
-  watchedGameIdsItem,
   watchSettings,
 } from '@/lib/extension-storage';
 import { applyPauseState, isSiteMessage, type SiteInfo } from '@/lib/page-state';
@@ -34,13 +38,13 @@ export const LOADED_ATTRIBUTE = 'data-stopspoiling';
 interface CurrentState {
   schedule: Schedule | null;
   settings: Settings;
-  watchedGameIds: string[];
+  board: BoardState;
 }
 
 let currentState: CurrentState = {
   schedule: null,
   settings: { ...DEFAULT_SETTINGS },
-  watchedGameIds: [],
+  board: { hideAll: true, saved: [], watched: [] },
 };
 
 // Scores stay hidden by the early-hide CSS until state has loaded.
@@ -64,14 +68,27 @@ function addProvisionalStyle(doc: Document): void {
 }
 
 function applyProtection(doc: Document = document): void {
+  const onBoard = isNbaScoreboard(location.pathname);
+  doc.documentElement.toggleAttribute('data-ss-hide-sidebar',
+    onBoard && currentState.board.hideAll && !doc.documentElement.hasAttribute('data-stopspoiling-paused'));
+  if (!stateLoaded) return;
   applyEspnProtection(doc, {
     ...currentState,
+    watchedGameIds: currentState.board.watched,
+    hideAllOnBoard: onBoard && currentState.board.hideAll,
+    saved: currentState.board.saved,
     hostname: location.hostname,
     now: new Date(),
   });
 
   prepareBlurred(doc);
-  if (stateLoaded) markScoresChecked(doc);
+  markScoresChecked(doc);
+  renderBoardControls(doc, onBoard ? boardGames(doc, 'espn', currentState.schedule) : new Map(),
+    currentState.board, async (change: BoardAction) => {
+      if (!await browser.runtime.sendMessage({ type: 'stopspoiling:board', change })) {
+        throw new Error('Could not update the scoreboard');
+      }
+    }, () => queueProtectionScan(doc));
   scheduleBoundaryUpdate(doc);
 }
 
@@ -146,7 +163,7 @@ function scheduleBoundaryUpdate(doc: Document): void {
         Date.parse(game.startTimeUtc!),
         nowMs,
         {
-          watched: currentState.watchedGameIds.includes(game.id),
+          watched: currentState.board.watched.includes(game.id),
           hasSelectedTeam,
           pausedGlobally: currentState.settings.pausedGlobally,
           pausedForSite,
@@ -175,16 +192,16 @@ function scheduleBoundaryUpdate(doc: Document): void {
 
 async function loadState(doc: Document): Promise<void> {
   try {
-    const [schedule, settings, watchedGameIds] = await Promise.all([
+    const [schedule, settings, board] = await Promise.all([
       getCachedSchedule(),
       getSettings(),
-      getWatchedGameIds(),
+      readBoard('espn'),
     ]);
 
     currentState = {
       schedule,
       settings,
-      watchedGameIds,
+      board,
     };
 
     applyPauseState(settings, location.hostname);
@@ -213,7 +230,7 @@ export default defineContentScript({
     markPageLoaded();
     addEarlyHideStyle(document);
     addProvisionalStyle(document);
-    installReveal(document);
+    installReveal(document, { onReveal: () => queueProtectionScan(document) });
     watchForBlurred(document);
     watchEspnContent(document);
 
@@ -232,12 +249,10 @@ export default defineContentScript({
       });
     });
 
-    watchedGameIdsItem.watch(() => {
-      void getWatchedGameIds().then((watchedGameIds) => {
-        currentState.watchedGameIds = watchedGameIds;
-        applyProtection(document);
-      });
-    });
+    watchBoard('espn', (board) => {
+      currentState.board = board;
+      queueProtectionScan(document);
+    }, () => {});
 
     browser.runtime.onMessage.addListener(
       (message, _sender, sendResponse) => {
@@ -245,6 +260,9 @@ export default defineContentScript({
 
         sendResponse({
           hostname: location.hostname,
+          scoreboard: isNbaScoreboard(location.pathname)
+            ? [...boardGames(document, 'espn', currentState.schedule).values()] : undefined,
+          ready: stateLoaded,
         } satisfies SiteInfo);
 
         return undefined;

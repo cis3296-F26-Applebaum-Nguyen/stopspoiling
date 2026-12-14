@@ -178,6 +178,8 @@ describe('settings', () => {
       'local:lastSuccessfulRefreshAt',
       'local:lastRefreshError',
       'local:watchedGameIds',
+      'local:scoreboard',
+      'local:practice',
     ]);
   });
 });

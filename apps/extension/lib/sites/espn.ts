@@ -12,6 +12,7 @@ import {
   type Schedule,
   type ScheduleGame,
   type Settings,
+  type SavedMatch,
 } from '@stopspoiling/shared';
 import {
   BLURRED_ATTRIBUTE,
@@ -77,6 +78,7 @@ export interface EspnGameBlock {
   winnerIcons: Element[];
   /** Team rows whose CSS hints at the winner. Made neutral while the game is protected. */
   resultHints: HTMLElement[];
+  scoreboardExtras: HTMLElement[];
   normalizedText: string;
 }
 
@@ -134,6 +136,10 @@ export function readEspnGameBlock(
     resultHints: [
       ...container.querySelectorAll<HTMLElement>(ESPN_RESULT_HINT_SELECTOR),
     ],
+    scoreboardExtras: container.matches('.Scoreboard')
+      ? [...container.querySelectorAll<HTMLElement>(
+        '.ScoreboardScoreCell__RecordContainer, .Scoreboard__Callouts, .Scoreboard__Column--2, .Scoreboard__Column--3',
+      )] : [],
     normalizedText,
   };
 }
@@ -166,6 +172,9 @@ export interface EspnProtectionState {
   watchedGameIds: readonly string[];
   hostname: string;
   now?: Date;
+  hideAllOnBoard?: boolean;
+  source?: 'demo';
+  saved?: readonly SavedMatch[];
 }
 
 function sameTeams(
@@ -242,7 +251,7 @@ function usesEspnIds(schedule: Schedule): boolean {
  * one game. If the match is uncertain, nothing is hidden.
  */
 export function matchScheduleGame(
-  block: EspnGameBlock,
+  block: Pick<EspnGameBlock, 'container' | 'teamNames'>,
   schedule: Schedule | null,
 ): ScheduleGame | null {
   if (!schedule) return null;
@@ -287,7 +296,7 @@ function clearProtection(block: EspnGameBlock): void {
     score.removeAttribute('tabindex');
   }
 
-  for (const icon of block.winnerIcons) {
+  for (const icon of [...block.winnerIcons, ...block.scoreboardExtras]) {
     if (!icon.hasAttribute(HIDDEN_ATTRIBUTE)) continue;
     icon.removeAttribute(HIDDEN_ATTRIBUTE);
     icon.removeAttribute('data-ss-game-id');
@@ -326,33 +335,29 @@ export function applyEspnProtection(
 
   for (const block of findEspnGameBlocks(root)) {
     const game = matchScheduleGame(block, state.schedule);
-
-    if (
-      !game ||
-      game.status !== 'scheduled' ||
-      game.startTimeUtc === null
-    ) {
-      clearProtection(block);
-      continue;
-    }
-
-    const hasSelectedTeam =
-      state.settings.favoriteTeamIds.includes(game.homeTeamId) ||
-      state.settings.favoriteTeamIds.includes(game.awayTeamId);
-
-    const protectedGame = isGameProtected(
-      Date.parse(game.startTimeUtc),
-      nowMs,
-      {
-        watched: state.watchedGameIds.includes(game.id),
-        hasSelectedTeam,
-        pausedGlobally: state.settings.pausedGlobally,
-        pausedForSite,
-        windowHours: state.settings.spoilerWindowHours,
-      },
+    const espnId = espnGameId(block.container) ?? espnGameId(block.container.closest('section.Scoreboard') ?? block.container);
+    const [away, home] = block.teamNames.map(teamIdFromLabel);
+    const hasNbaMatchup = away && home && away !== home &&
+      !block.container.querySelector('a[href*="/gameId"]:not([href*="/nba/"])');
+    const gameId = game?.id ?? (espnId && hasNbaMatchup ? `${state.source ?? 'espn'}:${espnId}` : null);
+    const upcoming = Boolean(block.container.closest('.Scoreboard')?.querySelector('.ScoreboardScoreCell--pre'));
+    const paused = state.settings.pausedGlobally || pausedForSite;
+    const watched = gameId !== null && state.watchedGameIds.includes(gameId);
+    const boardGame = state.hideAllOnBoard && hasNbaMatchup && (
+      block.container.closest('.Scoreboard') ||
+      (block.container.closest('.HeaderScoreboard') && block.container.querySelector('a[href*="/nba/"]'))
     );
+    const saved = state.saved?.some((entry) => entry.id === gameId);
+    const scheduledProtection = game?.status === 'scheduled' && game.startTimeUtc !== null &&
+      isGameProtected(Date.parse(game.startTimeUtc), nowMs, {
+        watched,
+        hasSelectedTeam: state.settings.favoriteTeamIds.some((id) => id === game.homeTeamId || id === game.awayTeamId),
+        windowHours: state.settings.spoilerWindowHours,
+      });
+    const protectedGame = !paused && !watched && !upcoming && !!gameId &&
+      (boardGame || saved || scheduledProtection);
 
-    if (!protectedGame) {
+    if (!protectedGame || !gameId) {
       clearProtection(block);
       continue;
     }
@@ -361,28 +366,28 @@ export function applyEspnProtection(
     // so no text matching is needed (ESPN's score strip uses abbreviations).
     // Quarter scores add up to the final score, so they are hidden too (#60).
     for (const score of [...block.scoreElements, ...block.lineScoreElements]) {
-      if (keepReveal(score, game.id)) continue;
+      if (keepReveal(score, gameId)) continue;
 
       score.setAttribute(BLURRED_ATTRIBUTE, '');
-      score.setAttribute('data-ss-game-id', game.id);
+      score.setAttribute('data-ss-game-id', gameId);
       score.setAttribute('data-ss-reason', 'score');
     }
 
     // The winner arrow gives the result away too, so hide it.
-    for (const icon of block.winnerIcons) {
-      if (keepReveal(icon, game.id)) continue;
+    for (const icon of [...block.winnerIcons, ...block.scoreboardExtras]) {
+      if (keepReveal(icon, gameId)) continue;
 
       icon.setAttribute(HIDDEN_ATTRIBUTE, '');
-      icon.setAttribute('data-ss-game-id', game.id);
+      icon.setAttribute('data-ss-game-id', gameId);
     }
 
     // On the homepage the arrow and the loser's gray come from ESPN's CSS,
     // so the team rows get one color and no arrow instead (#62).
     for (const hint of block.resultHints) {
-      if (keepReveal(hint, game.id)) continue;
+      if (keepReveal(hint, gameId)) continue;
 
       hint.setAttribute(NEUTRAL_ATTRIBUTE, '');
-      hint.setAttribute('data-ss-game-id', game.id);
+      hint.setAttribute('data-ss-game-id', gameId);
     }
 
     protectedGames += 1;
