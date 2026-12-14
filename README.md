@@ -2,55 +2,55 @@
 
 # StopSpoiling
 
-A Google Chrome extension that hides NBA scores on ESPN.com until the user has watched the game.
+A Chrome extension that hides NBA scores on ESPN.com.
 
 </div>
 
-## Project Abstract
+## How it works
 
-StopSpoiling is for NBA fans who want to watch games after they happen without
-seeing the score first. Pick your teams and the extension blurs protected
-scores on supported ESPN NBA layouts for 48 hours after each game starts.
-You can change the window, mark a game watched, or temporarily reveal it on
-the current page.
+**Hide all unwatched scores** is on by default for the ESPN NBA scoreboard and
+NBA score cards on the ESPN homepage. It works for recognized games even
+before the schedule downloads. Turn it off in the popup or on the NBA
+scoreboard to protect only followed teams and games saved for later.
 
-> **Project status**
->
-> The extension protects scores on the ESPN NBA scoreboard, on team pages
-> that use the same scoreboard components, in the score strip at the top of
-> ESPN pages, and in NBA cards in the ESPN homepage and NBA landing-page
-> score strip. Dedicated NBA game pages are not covered yet.
->
-> Some things can still give a result away: each team's win-loss record
-> (for example `(5-20)`), which changes after a game, and video thumbnails,
-> Top Performers, and Last Play text.
-> See the [ESPN coverage notes](apps/extension/ESPN-SUPPORT.md) and
-> [development setup guide](DEVELOPMENT.md).
+- **Follow a team** to hide its scores on supported ESPN layouts for 48 hours
+  after tipoff by default. Change the window in the popup.
+- **Save for later** on the NBA scoreboard to keep a game protected until
+  you remove it from the list or mark it watched. Saved games also appear
+  in the popup.
+- **Reveal score** asks for confirmation and shows that game's scores in the
+  current tab until reload. **Mark watched** shows the scores across tabs.
+  **Mark unwatched** applies your protection settings again.
+- **Pause on this site** and **Pause everywhere** temporarily show scores.
+- **Try a practice game** opens Daniel's offline replay with fictional scores
+  and separate practice saves.
+- **Refresh** downloads the latest schedule. If the download fails, the
+  extension uses its last good copy.
 
-## High-Level Requirements
+## ESPN coverage
 
-In the first version, a user will be able to:
+| Where | Protection |
+| --- | --- |
+| NBA scoreboard and NBA cards in both ESPN homepage score strips | All unwatched NBA scores by default |
+| NBA landing page, team pages using supported scoreboard components, and the top score strip on other ESPN pages | Followed teams within the protection window and games saved for later, where the game can be identified |
 
-- Pick NBA teams to add to their **Watch List**.
-- Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
-- Browse supported ESPN NBA layouts with scores for unwatched games blurred.
-- Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
-- The ESPN NBA scoreboard and the NBA scores on the ESPN homepage hide unwatched scores by default. Use **Hide all unwatched scores** on the scoreboard or in the popup to switch back to followed teams and saved games.
-- Use **Save for later** on a game card to keep that game protected until you mark it watched or remove it from the list. **Reveal score** asks for confirmation and shows the score for the current tab until reload.
-- Use **Try a practice game** in the popup to run Daniel's offline replay with fictional scores and separate practice saves.
-- Click **Mark watched** to show a game's scores again, or **Mark unwatched** to blur them again.
-- Keep scores blurred for 48 hours after a game starts, and change that window if needed.
-- Pause blocking on the current site or on all sites.
-- Refresh the schedule by hand with a refresh button.
-- See a **"Spoilers Ahead!"** warning if no schedule can be loaded.
+Dedicated NBA game pages are outside the current coverage. Headlines, video
+thumbnails, win-loss records and other result clues can still give a game away
+outside protected score cards. See the [ESPN coverage notes](apps/extension/ESPN-SUPPORT.md).
 
-For example:
+## Run it locally
 
-1. Jordan follows the Philadelphia 76ers. She opens the StopSpoiling popup and adds the 76ers to her Watch List.
-2. On game night, the popup shows tonight's 76ers game as their next game. She's at work, so she plans to watch the replay later.
-3. On her break she opens ESPN.com. The score for that game is blurred.
-4. At home she watches the replay. When it ends, she opens the popup and clicks **Mark watched** next to the game.
-5. Scores for that 76ers game now show normally. Any other game she follows that she hasn't watched yet stays hidden.
+Use Node.js 22.12 or newer and Yarn Classic 1.22.22.
+
+```sh
+yarn install --frozen-lockfile
+yarn build
+```
+
+In Chrome, open `chrome://extensions`, enable **Developer mode**, and choose
+**Load unpacked**. Select `apps/extension/.output/chrome-mv3`, then open the
+[ESPN NBA scoreboard](https://www.espn.com/nba/scoreboard) or the practice game
+from the popup. See the [development setup guide](DEVELOPMENT.md) for details.
 
 ## Conceptual Design
 
@@ -58,12 +58,12 @@ StopSpoiling has two main parts.
 
 - **Chrome extension** (TypeScript, Manifest V3)
   - Built with **WXT**, a framework for Chrome extensions.
-  - A **React popup** where the user manages teams, watched games, the no-spoiler window, pausing, and manual refresh.
+  - A **React popup** with followed teams, current matchups, saved and watched games, protection settings, and manual refresh.
   - A **content script** that runs only on ESPN.com, blurs the scores of protected games, and keeps checking new content as the user scrolls.
-  - A **matching engine** that decides what counts as a spoiler. It looks for team names and nicknames ("Sixers," "PHI"), scores ("112-108"), and result words ("wins," "beats").
+  - A **matching engine** that applies the protection window and watched settings. The ESPN content script identifies game cards and reads their score elements directly.
   - A **background service worker** that downloads the game schedule every 3 hours and saves it in Chrome storage. If a download fails, it keeps the last good copy.
 - **Schedule updater** (Node.js, TypeScript)
-  - A scheduled GitHub Actions job pulls the NBA schedule from ESPN by default. TheSportsDB is a configurable fallback.
+  - An hourly GitHub Actions job pulls the NBA schedule from ESPN by default. TheSportsDB is a configurable fallback. The published schedule covers seven days back and seven days ahead.
   - It puts every game into one shared format and publishes a `schedule.json` file on GitHub Pages.
   - API keys stay in GitHub Actions secrets and are never included in the extension, so no separate server is needed.
 
@@ -75,11 +75,15 @@ See the [System Architecture page](https://cis3296-f26-applebaum-nguyen.github.i
 
 ## Background
 
-Fans watching recorded NBA games can run into results before they watch. Existing tools offer several approaches. SpoilerProtection advertises spoiler hiding across social, video, search, and news sites. ScoreBlur advertises automatic soccer and basketball score and thumbnail blurring; its listing describes a paid extension with a free trial. Spoiler Slayer is an open-source TV/movie blocker supporting shared lists, customizable filters, and reveal controls. X’s keyword muting provides filtering within X, but its documentation warns that muted content can still appear in search.
+Fans watching recorded NBA games can run into results before they watch.
+The project looked at general spoiler filters such as SpoilerProtection,
+ScoreBlur and Spoiler Slayer, as well as keyword muting on X. StopSpoiling
+uses NBA game data and the ESPN scoreboard layout so fans can reveal a game
+they have caught up on while keeping other games hidden.
 
-StopSpoiling uses the NBA schedule and the user's selected teams to build a watch list, reducing repeated keyword setup. Per-game “Watched” controls let someone reveal a game they have finished while keeping other unwatched games protected. This describes StopSpoiling's approach, not a claim that existing blockers cannot provide similar features.
-
-Privacy claims require care: SpoilerProtection’s listing mentions anonymous analytics but also declares no data collection. ScoreBlur’s developer states that detection runs locally while licensing exchanges limited data. Spoiler Slayer’s README describes it as tracking-free. StopSpoiling’s proposal targets a free, open-source extension without browsing-history collection; implementation must support that goal.
+The extension keeps its schedule and settings in Chrome storage. It downloads
+the schedule from GitHub Pages and does not send ESPN page content or browsing
+history. See the [privacy and permissions checks](TESTING.md).
 
 ## Required Resources
 
