@@ -37,7 +37,7 @@ export function ScoreboardPanel({ source, board, failed, checking, ready, games,
       <div className="board-mode">
         <div>
           <h2>Hide all unwatched scores</h2>
-          <p>{source === 'demo' ? 'Applies to the practice scoreboard.' : 'Applies to the NBA scoreboard and NBA scores on the ESPN homepage.'}</p>
+          <p>{source === 'demo' ? 'Applies to the practice scoreboard.' : 'Applies to NBA scores on the scoreboard, ESPN homepage, and NBA landing page.'}</p>
         </div>
         <button type="button" className="button" role="switch"
           aria-label="Hide all unwatched scores" aria-checked={board?.hideAll ?? true}

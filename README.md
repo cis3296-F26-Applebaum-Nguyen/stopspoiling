@@ -8,8 +8,8 @@ A Chrome extension that hides NBA scores on ESPN.com.
 
 ## How it works
 
-**Hide all unwatched scores** is on by default for the ESPN NBA scoreboard and
-NBA score cards on the ESPN homepage. It works for recognized games even
+**Hide all unwatched scores** is on by default for the ESPN NBA scoreboard
+and NBA score strips on the ESPN homepage and NBA landing page. It works for recognized games even
 before the schedule downloads. Turn it off in the popup or on the NBA
 scoreboard to protect only followed teams and games saved for later.
 
@@ -31,8 +31,8 @@ scoreboard to protect only followed teams and games saved for later.
 
 | Where | Protection |
 | --- | --- |
-| NBA scoreboard and NBA cards in both ESPN homepage score strips | All unwatched NBA scores by default |
-| NBA landing page, team pages using supported scoreboard components, and the top score strip on other ESPN pages | Followed teams within the protection window and games saved for later, where the game can be identified |
+| NBA scoreboard and NBA cards in the ESPN homepage and NBA landing-page score strips | All unwatched NBA scores by default |
+| Team pages using supported scoreboard components, and the top score strip on other ESPN pages | Followed teams within the protection window and games saved for later, where the game can be identified |
 
 Dedicated NBA game pages are outside the current coverage. Headlines, video
 thumbnails, win-loss records and other result clues can still give a game away

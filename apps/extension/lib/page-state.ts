@@ -29,7 +29,7 @@ export const SITE_MESSAGE = { type: 'stopspoiling:get-site' } as const;
 export interface SiteInfo {
   hostname: string;
   scoreboard?: BoardGame[];
-  homepage?: boolean;
+  landingPage?: boolean;
   ready?: boolean;
   practice?: boolean;
 }

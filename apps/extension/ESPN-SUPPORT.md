@@ -4,7 +4,7 @@ StopSpoiling currently supports NBA score areas on these ESPN page types:
 
 - NBA scoreboard pages containing `Scoreboard` or `ScoreCell` game blocks.
 - NBA team pages when games use the same scoreboard components.
-- The score strip on the ESPN homepage (`espn.com`), which uses older `cscore` cards. Only NBA cards (`.cscore.nba`) are read; the strip also shows college, NHL and soccer games, and a college `MIA` is not the Heat.
+- The score strips on the ESPN homepage (`espn.com`) and NBA landing page (`espn.com/nba/`), which can use older `cscore` cards. Only NBA cards (`.cscore.nba`) are read; the strip also shows college, NHL and soccer games, and a college `MIA` is not the Heat.
 
 ## How matching works
 
@@ -14,7 +14,7 @@ The script then finds the matching game in the cached schedule and asks the shar
 
 Only the score elements are blurred: the two final scores and, on the scoreboard, the quarter scores (`ScoreboardScoreCell__Value`), since those add up to the final score. Quarter scores are not used for matching. Every blurred score gets the same color, because ESPN grays out the loser's scores and that would show through the blur. The arrow ESPN puts next to the winner of a finished game (`ScoreboardScoreCell__WinnerIcon`, `ScoreCell__WinnerIcon`) is hidden too. On the homepage the arrow is drawn by ESPN's CSS and the loser's name is grayed out as well, so for a protected game both team rows get `data-ss-neutral`: no arrow and one color. Links, team names, buttons, headlines, and unrelated team mentions remain usable.
 
-Every ESPN layout carries ESPN's game id: homepage cards in `data-id`, scoreboard games in the section `id`, and all of them in the game link (`/nba/game/_/gameId/<id>` or `?gameId=<id>`). If these disagree, the block has no id. When the schedule comes from ESPN's feed, its game ids are `espn:<id>`, so a block is matched by id only, as long as its teams agree. This tells repeated matchups apart even where the card shows no date, such as the score strip on `/nba/scoreboard`. In the followed-teams mode, this match is required for timed protection. With **Hide all unwatched scores** on, the NBA scoreboard and ESPN homepage can also protect recognized NBA games using the ESPN game ID alone, even before the schedule loads.
+Every ESPN layout carries ESPN's game id: homepage cards in `data-id`, scoreboard games in the section `id`, and all of them in the game link (`/nba/game/_/gameId/<id>` or `?gameId=<id>`). If these disagree, the block has no id. When the schedule comes from ESPN's feed, its game ids are `espn:<id>`, so a block is matched by id only, as long as its teams agree. This tells repeated matchups apart even where the card shows no date, such as the score strip on `/nba/scoreboard`. In the followed-teams mode, this match is required for timed protection. With **Hide all unwatched scores** on, the NBA scoreboard, ESPN homepage, and NBA landing page can also protect recognized NBA games using the ESPN game ID alone, even before the schedule loads.
 
 With a TheSportsDB schedule (`tsdb:` ids) the ESPN id can't be used, so blocks are matched by team names. When the same teams play more than once, the displayed game date (or, on the homepage, the card's start time) is used to select the correct schedule game. If there is not enough information to identify one game safely, StopSpoiling leaves the score unchanged instead of guessing.
 
