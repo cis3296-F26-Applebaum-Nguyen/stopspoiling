@@ -5,6 +5,7 @@ StopSpoiling currently supports NBA score areas on these ESPN page types:
 - NBA scoreboard pages containing `Scoreboard` or `ScoreCell` game blocks.
 - NBA team pages when games use the same scoreboard components.
 - The score strips on the ESPN homepage (`espn.com`) and NBA landing page (`espn.com/nba/`), which can use older `cscore` cards. Only NBA cards (`.cscore.nba`) are read; the strip also shows college, NHL and soccer games, and a college `MIA` is not the Heat.
+- Featured NBA matchup score cards above videos on the NBA landing page.
 
 ## How matching works
 

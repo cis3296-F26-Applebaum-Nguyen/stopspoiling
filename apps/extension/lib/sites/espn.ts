@@ -26,6 +26,8 @@ import {
  * mixes leagues, so only NBA cards count: a college "MIA" is not the Heat.
  */
 export const ESPN_HOMEPAGE_CARD_SELECTOR = '.cscore.nba';
+const ESPN_FEATURED_CARD_SELECTOR = 'header.game-strip.nba';
+export const ESPN_FEATURED_RECORD_SELECTOR = `${ESPN_FEATURED_CARD_SELECTOR} .record`;
 
 export const ESPN_GAME_SELECTOR = [
   '[data-ss-espn-game]',
@@ -34,6 +36,7 @@ export const ESPN_GAME_SELECTOR = [
   '.Gamestrip',
   '[data-testid="competitors"]',
   ESPN_HOMEPAGE_CARD_SELECTOR,
+  ESPN_FEATURED_CARD_SELECTOR,
 ].join(', ');
 
 export const ESPN_TEAM_SELECTOR = [
@@ -43,6 +46,7 @@ export const ESPN_TEAM_SELECTOR = [
   '[data-testid="team-name"]',
   // Each homepage team has a long, short and abbreviated name. Read one.
   `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_name--abbrev`,
+  `${ESPN_FEATURED_CARD_SELECTOR} .team-name > .short-name`,
 ].join(', ');
 
 export const ESPN_SCORE_SELECTOR = [
@@ -51,6 +55,7 @@ export const ESPN_SCORE_SELECTOR = [
   '.Gamestrip__Score',
   '[data-testid="score"]',
   `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_score`,
+  `${ESPN_FEATURED_CARD_SELECTOR} .score-container > .score`,
 ].join(', ');
 
 /** Quarter (and overtime) scores on the NBA scoreboard. They add up to the final score. */
@@ -61,12 +66,12 @@ export const ESPN_WINNER_ICON_SELECTOR =
   '.ScoreboardScoreCell__WinnerIcon, .ScoreCell__WinnerIcon';
 
 /**
- * A team row on the homepage strip. ESPN draws the winner arrow with its
- * ::after and grays out the loser's name and score, so the row itself hints
- * at the result (#62).
+ * Team rows whose CSS draws winner arrows and grays out the loser's name.
  */
-export const ESPN_RESULT_HINT_SELECTOR =
-  `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_team`;
+export const ESPN_RESULT_HINT_SELECTOR = [
+  `${ESPN_HOMEPAGE_CARD_SELECTOR} .cscore_team`,
+  `${ESPN_FEATURED_CARD_SELECTOR} .team`,
+].join(', ');
 
 export interface EspnGameBlock {
   container: HTMLElement;
@@ -139,7 +144,7 @@ export function readEspnGameBlock(
     scoreboardExtras: container.matches('.Scoreboard')
       ? [...container.querySelectorAll<HTMLElement>(
         '.ScoreboardScoreCell__RecordContainer, .Scoreboard__Callouts, .Scoreboard__Column--2, .Scoreboard__Column--3',
-      )] : [],
+      )] : [...container.querySelectorAll<HTMLElement>(ESPN_FEATURED_RECORD_SELECTOR)],
     normalizedText,
   };
 }
@@ -346,14 +351,16 @@ export function applyEspnProtection(
     const hasNbaMatchup = away && home && away !== home &&
       !block.container.querySelector('a[href*="/gameId"]:not([href*="/nba/"])');
     const gameId = game?.id ?? (espnId && hasNbaMatchup ? `${state.source ?? 'espn'}:${espnId}` : null);
-    const upcoming = Boolean(block.container.closest('.Scoreboard')?.querySelector('.ScoreboardScoreCell--pre'));
+    const upcoming = block.container.matches(`${ESPN_FEATURED_CARD_SELECTOR}.pre`) ||
+      Boolean(block.container.closest('.Scoreboard')?.querySelector('.ScoreboardScoreCell--pre'));
     const paused = state.settings.pausedGlobally || pausedForSite;
     const watched = gameId !== null && state.watchedGameIds.includes(gameId);
     const nbaTickerCard = block.container.closest('.HeaderScoreboard') &&
       block.container.querySelector('a[href*="/nba/"]');
     const hideAll = hasNbaMatchup && (
       (state.hideAllOnBoard && (block.container.closest('.Scoreboard') || nbaTickerCard)) ||
-      (state.hideAllOnLandingPage && (block.container.matches(ESPN_HOMEPAGE_CARD_SELECTOR) || nbaTickerCard))
+      (state.hideAllOnLandingPage &&
+        (block.container.matches(`${ESPN_HOMEPAGE_CARD_SELECTOR}, ${ESPN_FEATURED_CARD_SELECTOR}`) || nbaTickerCard))
     );
     const saved = state.saved?.some((entry) => entry.id === gameId);
     const scheduledProtection = game?.status === 'scheduled' && game.startTimeUtc !== null &&

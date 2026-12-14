@@ -9,6 +9,7 @@
 // blurred instead. Paused pages show everything.
 
 import {
+  ESPN_FEATURED_RECORD_SELECTOR,
   ESPN_LINE_SCORE_SELECTOR,
   ESPN_RESULT_HINT_SELECTOR,
   ESPN_SCORE_SELECTOR,
@@ -27,15 +28,15 @@ export const CHECKED_ATTRIBUTE = 'data-ss-checked';
 
 /** Final scores, quarter scores and winner arrows: everything that can give a result away. */
 const HIDE_UNTIL_CHECKED_SELECTOR =
-  `${ESPN_SCORE_SELECTOR}, ${ESPN_LINE_SCORE_SELECTOR}, ${ESPN_WINNER_ICON_SELECTOR}, ${SCOREBOARD_EXTRAS}`;
+  `${ESPN_SCORE_SELECTOR}, ${ESPN_LINE_SCORE_SELECTOR}, ${ESPN_WINNER_ICON_SELECTOR}, ${SCOREBOARD_EXTRAS}, ${ESPN_FEATURED_RECORD_SELECTOR}`;
 
 /** Adds the "not paused, not checked yet, not revealed" conditions to each selector. */
-function unchecked(selectorList: string): string {
+function unchecked(selectorList: string, suffix = ''): string {
   return selectorList
     .split(',')
     .map((selector) =>
       `html:not([data-stopspoiling-paused]) ${selector.trim()}` +
-      `:not([${CHECKED_ATTRIBUTE}]):not([${REVEALED_ATTRIBUTE}])`)
+      `:not([${CHECKED_ATTRIBUTE}]):not([${REVEALED_ATTRIBUTE}])${suffix}`)
     .join(', ');
 }
 
@@ -45,17 +46,18 @@ function unchecked(selectorList: string): string {
  */
 export const UNCHECKED_SCORE_SELECTOR = unchecked(HIDE_UNTIL_CHECKED_SELECTOR);
 
-/** Homepage team rows still waiting to be checked (#62). They stay visible. */
+/** Homepage team rows still waiting to be checked. They stay visible. */
 export const UNCHECKED_HINT_SELECTOR = unchecked(ESPN_RESULT_HINT_SELECTOR);
 
 export const EARLY_HIDE_CSS = `
 ${UNCHECKED_SCORE_SELECTOR} {
   visibility: hidden !important;
 }
-${UNCHECKED_HINT_SELECTOR}::after {
+${unchecked(ESPN_RESULT_HINT_SELECTOR, '::after')},
+${unchecked(ESPN_RESULT_HINT_SELECTOR, ' .icon-font-after::after')} {
   visibility: hidden !important;
 }
-${UNCHECKED_HINT_SELECTOR} * {
+${unchecked(ESPN_RESULT_HINT_SELECTOR, ' *')} {
   color: ${NEUTRAL_COLOR} !important;
 }
 `;

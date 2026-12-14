@@ -31,7 +31,7 @@ scoreboard to protect only followed teams and games saved for later.
 
 | Where | Protection |
 | --- | --- |
-| NBA scoreboard and NBA cards in the ESPN homepage and NBA landing-page score strips | All unwatched NBA scores by default |
+| NBA scoreboard, NBA score strips on the ESPN homepage and NBA landing page, and featured NBA matchups | All unwatched NBA scores by default |
 | Team pages using supported scoreboard components, and the top score strip on other ESPN pages | Followed teams within the protection window and games saved for later, where the game can be identified |
 
 Dedicated NBA game pages are outside the current coverage. Headlines, video
