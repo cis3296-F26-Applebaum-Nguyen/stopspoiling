@@ -1,3 +1,4 @@
+import { scoreboardHref, type BoardGame } from '@/lib/scoreboard';
 import { formatGameTime } from '@/lib/format-time';
 import { getPrevNextGame, homeOrAway, opponentId } from '@/lib/prev-next';
 import { gameLabel } from '@/lib/protection';
@@ -10,7 +11,9 @@ export type SetGameWatched = (gameId: string, watched: boolean) => Promise<void>
 interface Props {
   teamId: string;
   paused: boolean;
+  savedGameIds?: readonly string[];
   games: readonly ScheduleGame[];
+  currentGames?: readonly BoardGame[];
   watchedGameIds: readonly string[];
   now: Date;
   /** Spoiler window from settings (REQ-1.5). */
@@ -20,7 +23,7 @@ interface Props {
 }
 
 /** One favorite team: its previous and next game. Never shows a score or result. */
-export default function TeamCard({ teamId, paused, games, watchedGameIds, now, windowHours, onRemove, onSetWatched }: Props) {
+export default function TeamCard({ teamId, paused, games, currentGames, savedGameIds, watchedGameIds, now, windowHours, onRemove, onSetWatched }: Props) {
   const { previous, next } = getPrevNextGame(games, teamId, now);
   const name = teamName(teamId);
 
@@ -42,9 +45,21 @@ export default function TeamCard({ teamId, paused, games, watchedGameIds, now, w
         <p className="empty">No games for this team in the current schedule.</p>
       ) : (
         <dl className="games">
-          <GameRow paused={paused} title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
-          <GameRow paused={paused} title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
+          <GameRow savedGameIds={savedGameIds} paused={paused} title="Previous" game={previous} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
+          <GameRow savedGameIds={savedGameIds} paused={paused} title="Next" game={next} teamId={teamId} watchedGameIds={watchedGameIds} now={now} windowHours={windowHours} onSetWatched={onSetWatched} />
         </dl>
+      )}
+      {currentGames && currentGames.length > 0 && (
+        <ul className="saved-list current-games" aria-label="On this scoreboard">
+          {currentGames.map((game) => (
+            <li key={game.id}>
+              <a href={scoreboardHref(game)} target="_blank" rel="noreferrer">
+                {teamName(game.away)} at {teamName(game.home)}
+              </a>
+              <span className="note">{game.upcoming ? 'Upcoming' : 'On scoreboard'}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </li>
   );
@@ -55,13 +70,14 @@ interface RowProps {
   game: ScheduleGame | null;
   teamId: string;
   paused: boolean;
+  savedGameIds?: readonly string[];
   watchedGameIds: readonly string[];
   now: Date;
   windowHours: number;
   onSetWatched: SetGameWatched;
 }
 
-function GameRow({ paused, title, game, teamId, watchedGameIds, now, windowHours, onSetWatched }: RowProps) {
+function GameRow({ paused, title, game, teamId, watchedGameIds, now, windowHours, savedGameIds, onSetWatched }: RowProps) {
   if (game === null) {
     return (
       <>
@@ -73,7 +89,9 @@ function GameRow({ paused, title, game, teamId, watchedGameIds, now, windowHours
     );
   }
 
-  const gameState = gameLabel(game, now, watchedGameIds, windowHours);
+  const scheduledState = gameLabel(game, now, watchedGameIds, windowHours);
+  const gameState = scheduledState === 'Not blurred' && savedGameIds?.includes(game.id) && game.status === 'scheduled'
+    ? 'Blurred' : scheduledState;
   const label = paused && gameState === 'Blurred' ? 'Not blurred' : gameState;
   const watched = watchedGameIds.includes(game.id);
   const matchup = `${homeOrAway(game, teamId)} ${teamName(opponentId(game, teamId))}`;

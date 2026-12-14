@@ -88,7 +88,10 @@ function checkExtension(dir) {
     if (key && key.length >= 8 && text.includes(key)) {
       problems.push(`The THESPORTSDB_API_KEY value appears in ${rel}`);
     }
-    for (const [, host] of text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
+    // The popup opens this fixed ESPN page only after clicking its link.
+    // Keep checking every other ESPN URL, and leave host permissions unchanged.
+    const bundleText = text.replace(/(['"])https:\/\/www\.espn\.com\/nba\/scoreboard\1/g, '$1$1');
+    for (const [, host] of bundleText.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
       if (!ALLOWED.bundleHosts.includes(host.toLowerCase().replace(/\.+$/, ''))) {
         problems.push(`Unexpected host in ${rel}: ${host}`);
       }

@@ -1,0 +1,36 @@
+.ss-board-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font: 13px/1.4 system-ui, sans-serif;
+  color: light-dark(#172337, #edf2fa);
+  background: light-dark(#f3f6fa, #19212d);
+  color-scheme: light dark;
+  border: 1px solid light-dark(#dbe3ef, #303e52);
+  border-radius: 8px;
+}
+
+.ss-board-toolbar { margin-block: 8px; }
+.ss-board-controls p { margin: 0 4px 0 0; font-weight: 600; }
+.ss-board-controls button {
+  appearance: none;
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid light-dark(#bbc9de, #526580);
+  border-radius: 6px;
+  color: inherit;
+  background: light-dark(#fff, #253041);
+  cursor: pointer;
+}
+.ss-board-controls button[hidden] { display: none; }
+.ss-board-controls button[aria-checked='true'] { color: #fff; background: #315fca; border-color: #315fca; }
+.ss-board-controls button[role='switch']::after { content: ' · Off'; }
+.ss-board-controls button[aria-checked='true']::after { content: ' · On'; }
+.ss-board-controls button:focus-visible { outline: 2px solid #86afff; outline-offset: 2px; }
+.ss-board-controls button:disabled { opacity: .6; }
+.ss-board-error { color: light-dark(#a52619, #f28b82); }
+.ss-board-error:empty { display: none; }
+
+html[data-ss-hide-sidebar] .PageLayout__RightAside { display: none !important; }

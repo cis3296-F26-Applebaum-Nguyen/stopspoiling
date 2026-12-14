@@ -29,7 +29,7 @@ describe('extension shell', () => {
     act(() => root.render(<App />));
 
     expect(container.querySelector('h1')?.textContent).toBe('StopSpoiling');
-    expect(container.querySelector('[role="status"]')?.textContent).toContain('Extension loaded (v0.0.0)');
+    expect(container.querySelector('footer [role="status"]')?.textContent).toContain('Extension loaded (v0.0.0)');
 
     act(() => root.unmount());
   });

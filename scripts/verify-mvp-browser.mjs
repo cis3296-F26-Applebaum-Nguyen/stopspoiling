@@ -16,7 +16,7 @@ const scheduleUrl = 'https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling
 const scoreboardUrl = 'https://www.espn.com/nba/scoreboard';
 const blur = '[data-ss-blurred]';
 const scores = '.ScoreCell__Score';
-const html = `<!doctype html><section class="Scoreboard"><article class="ScoreCell">
+const html = `<!doctype html><section class="Scoreboard" id="1234"><article class="ScoreCell">
   <span class="ScoreCell__TeamName">76ers</span><span class="ScoreCell__Score">112</span>
   <span class="ScoreCell__TeamName">Celtics</span><span class="ScoreCell__Score">108</span>
 </article></section>`;
@@ -24,12 +24,12 @@ const hour = 3_600_000;
 const utc = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 const now = Date.now();
 const game = {
-  id: 'fixture:phi-bos', league: 'NBA', homeTeamId: 'nba-phi', awayTeamId: 'nba-bos',
+  id: 'espn:1234', league: 'NBA', homeTeamId: 'nba-phi', awayTeamId: 'nba-bos',
   startTimeUtc: utc(now - 2 * hour), status: 'scheduled',
 };
 const schedule = {
   schemaVersion: 1, league: 'NBA', generatedAt: utc(now),
-  games: [game, { ...game, id: 'fixture:phi-lal', awayTeamId: 'nba-lal', startTimeUtc: utc(now + 2 * hour) }],
+  games: [game, { ...game, id: 'espn:2345', awayTeamId: 'nba-lal', startTimeUtc: utc(now + 2 * hour) }],
 };
 
 let context;
@@ -110,6 +110,41 @@ try {
   assert.equal(await popup.getByText('Active', { exact: true }).count(), 0);
   console.log('PASS no-schedule warning and failed refresh');
 
+  const board = await context.newPage();
+  await board.goto(scoreboardUrl);
+  const mode = board.getByRole('switch', { name: 'Hide all unwatched scores' });
+  await expectBlur(board, 2);
+  await board.getByRole('button', { name: /^Save for later/ }).click();
+  await popup.locator('.saved-list a').filter({ hasText: 'Celtics' }).waitFor();
+  await mode.click();
+  await expectBlur(board, 2);
+
+  const demo = await context.newPage();
+  await demo.goto(new URL('demo.html', worker.url()).href);
+  await expectBlur(demo, 2);
+  const featured = demo.locator('.replay-card');
+  await featured.getByRole('button', { name: /^Save for later/ }).click();
+  for (let i = 0; i < 4; i++) await demo.getByRole('button', { name: 'Next update' }).click();
+  await featured.getByText('Final', { exact: true }).waitFor();
+  assert.equal(await featured.locator(blur).count(), 2);
+  demo.once('dialog', (dialog) => dialog.accept());
+  await featured.getByRole('button', { name: /^Reveal score/ }).click();
+  await featured.getByRole('button', { name: /^Hide again/ }).click();
+  assert.equal(await featured.locator(blur).count(), 2);
+  await featured.getByRole('button', { name: /^Mark watched/ }).click();
+  await featured.getByRole('button', { name: /^Mark unwatched/ }).waitFor();
+  await demo.getByRole('button', { name: 'Reset demo' }).click();
+  await featured.getByRole('button', { name: /^Save for later/ }).waitFor();
+  assert.equal(await featured.locator(blur).count(), 0);
+  await demo.close();
+
+  await popup.locator('.saved-list').getByRole('button', { name: /^Mark/ }).click();
+  await expectBlur(board, 0);
+  await board.getByRole('button', { name: /^Mark unwatched/ }).click();
+  await board.getByRole('button', { name: /^Mark watched/ }).waitFor();
+  await board.close();
+  console.log('PASS default hide-all without a cached schedule, saved games, practice replay and isolated reset');
+
   failSchedule = false;
   await popup.getByRole('button', { name: 'Refresh', exact: true }).click();
   await popup.getByText('Up to date', { exact: true }).waitFor();
@@ -178,7 +213,7 @@ try {
   assert.deepEqual(storage.local.schedule, schedule);
   assert.deepEqual(storage.local.watchedGameIds, []);
   assert.ok(Object.keys(storage.local).every((key) =>
-    ['schedule', 'lastSuccessfulRefreshAt', 'lastRefreshError', 'watchedGameIds'].includes(key)));
+    ['schedule', 'lastSuccessfulRefreshAt', 'lastRefreshError', 'watchedGameIds', 'scoreboard', 'practice'].includes(key)));
   assert.ok(Object.keys(storage.sync).every((key) =>
     ['favoriteTeamIds', 'spoilerWindowHours', 'pausedGlobally', 'pausedSites'].includes(key)));
   assert.equal(storage.alarm.periodInMinutes, 180);

@@ -16,11 +16,18 @@ import {
 } from '@/lib/sites/espn';
 import { NEUTRAL_COLOR, REVEALED_ATTRIBUTE } from '@/lib/reveal';
 
+const SCOREBOARD_EXTRAS = [
+  '.ScoreboardScoreCell__RecordContainer',
+  '.Scoreboard__Callouts',
+  '.Scoreboard__Column--2',
+  '.Scoreboard__Column--3',
+].map((selector) => `.Scoreboard ${selector}`).join(', ');
+
 export const CHECKED_ATTRIBUTE = 'data-ss-checked';
 
 /** Final scores, quarter scores and winner arrows: everything that can give a result away. */
 const HIDE_UNTIL_CHECKED_SELECTOR =
-  `${ESPN_SCORE_SELECTOR}, ${ESPN_LINE_SCORE_SELECTOR}, ${ESPN_WINNER_ICON_SELECTOR}`;
+  `${ESPN_SCORE_SELECTOR}, ${ESPN_LINE_SCORE_SELECTOR}, ${ESPN_WINNER_ICON_SELECTOR}, ${SCOREBOARD_EXTRAS}`;
 
 /** Adds the "not paused, not checked yet, not revealed" conditions to each selector. */
 function unchecked(selectorList: string): string {

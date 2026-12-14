@@ -649,3 +649,25 @@ select.field {
     animation: none;
   }
 }
+
+.board-panel { display: grid; gap: 8px; }
+.board-heading, .board-panel h2 { margin: 0; font-size: 14px; line-height: 20px; }
+.board-panel p, .board-connection { color: var(--text-2); font-size: 12px; }
+.board-mode, .board-connection, .saved-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.board-connection { border-top: 1px solid var(--line); padding-top: 8px; }
+.board-mode [aria-checked='true'] {
+  color: var(--on-ink);
+  background: var(--ink-fill);
+  border-color: var(--ink-fill);
+}
+.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saved-list li { padding-top: 8px; border-top: 1px solid var(--line); }
+.saved-list a { color: var(--accent-ink); font-size: 13px; }
+.current-games { margin-top: 8px; }
+.board-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.board-links a { display: inline-flex; align-items: center; text-decoration: none; }

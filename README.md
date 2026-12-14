@@ -35,6 +35,9 @@ In the first version, a user will be able to:
 - Open the popup to see each team's previous and next game, and whether that game is blurred or watched.
 - Browse supported ESPN NBA layouts with scores for unwatched games blurred.
 - Click a blurred score and confirm to reveal just that game's score. It is blurred again when the page reloads.
+- The ESPN NBA scoreboard hides unwatched scores by default. Use **Hide all unwatched scores** on the scoreboard or in the popup to switch back to followed teams and saved games.
+- Use **Save for later** on a game card to keep that game protected until you mark it watched or remove it from the list. **Reveal score** asks for confirmation and shows the score for the current tab until reload.
+- Use **Try a practice game** in the popup to run Daniel's offline replay with fictional scores and separate practice saves.
 - Click **Mark watched** to show a game's scores again, or **Mark unwatched** to blur them again.
 - Keep scores blurred for 48 hours after a game starts, and change that window if needed.
 - Pause blocking on the current site or on all sites.

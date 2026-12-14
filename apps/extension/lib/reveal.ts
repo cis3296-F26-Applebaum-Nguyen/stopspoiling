@@ -63,6 +63,7 @@ export function revealElement(element: Element): void {
   element.removeAttribute(HIDDEN_ATTRIBUTE);
   element.removeAttribute(NEUTRAL_ATTRIBUTE);
   element.setAttribute(REVEALED_ATTRIBUTE, '');
+  if (element.getAttribute('role') === 'button') element.removeAttribute('tabindex');
   element.removeAttribute('role');
   element.removeAttribute('aria-label');
 }
@@ -85,6 +86,7 @@ export function revealGame(element: Element, root: ParentNode = document): void 
 }
 
 export interface RevealOptions {
+  onReveal?: () => void;
   /** Asks the user. Defaults to window.confirm. Return false to cancel. */
   confirm?: (question: string) => boolean | Promise<boolean>;
   /** True while protection is paused: clicks then pass through untouched. */
@@ -107,7 +109,10 @@ export function installReveal(doc: Document = document, options: RevealOptions =
     // Stop ESPN's own link or handler under the score from running.
     event.preventDefault();
     event.stopPropagation();
-    if (await ask(REVEAL_QUESTION)) revealGame(element, doc);
+    if (await ask(REVEAL_QUESTION)) {
+      revealGame(element, doc);
+      options.onReveal?.();
+    }
   }
 
   const onClick = (event: MouseEvent) => void handle(event, event.target);

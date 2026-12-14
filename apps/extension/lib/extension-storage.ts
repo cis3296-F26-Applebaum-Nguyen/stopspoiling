@@ -1,5 +1,9 @@
 import {
   cleanGameIds,
+  DEFAULT_BOARD,
+  isTeamId,
+  type SavedMatch,
+  type BoardPreferences,
   cleanSettingsPatch,
   isUtcTime,
   isValidSchedule,
@@ -118,7 +122,15 @@ export async function getWatchedGameIds(): Promise<string[]> {
  */
 export async function setGameWatched(gameId: string, watched: boolean): Promise<void> {
   await withLock('watchedGameIds', async () => {
-    const current = await getWatchedGameIds();
+    const board = await readBoard('espn');
+    if (watched && board.saved.some((g) => g.id === gameId)) {
+      await storage.setItems([
+        { item: scoreboardItem, value: { hideAll: board.hideAll, saved: board.saved.filter((g) => g.id !== gameId) } },
+        { item: watchedGameIdsItem, value: cleanGameIds([...board.watched, gameId]) },
+      ]);
+      return;
+    }
+    const current = board.watched;
     const next = watched ? [...current, gameId] : current.filter((id) => id !== gameId);
     await watchedGameIdsItem.setValue(cleanGameIds(next));
   });
@@ -164,4 +176,94 @@ export async function saveSchedule(value: unknown, refreshedAt: Date = new Date(
 /** Records a failed download. The cached schedule is not touched. */
 export async function saveRefreshError(message: string): Promise<void> {
   await lastRefreshErrorItem.setValue(message);
+}
+
+// Scoreboard writes from content scripts go through the worker so they share
+// the popup's Web Lock. A practice reset can only touch the practice key.
+export type BoardSource = 'espn' | 'demo';
+export type BoardState = BoardPreferences & { watched: string[] };
+export const scoreboardItem = storage.defineItem<BoardPreferences>(STORAGE_KEYS.scoreboard, { fallback: DEFAULT_BOARD });
+export const practiceItem = storage.defineItem<BoardState>(STORAGE_KEYS.practice, {
+  fallback: { ...DEFAULT_BOARD, watched: [] },
+});
+
+function validMatch(game: SavedMatch, source: BoardSource): boolean {
+  return !!game && typeof game.id === 'string' &&
+    (source === 'demo' ? /^demo:\d+$/.test(game.id) : /^(espn|tsdb):\d+$/.test(game.id)) &&
+    isTeamId(game.home) && isTeamId(game.away) && game.home !== game.away && /^\d{8}$/.test(game.date);
+}
+
+export async function readBoard(source: BoardSource): Promise<BoardState> {
+  const board = source === 'demo' ? await practiceItem.getValue() : {
+    ...await scoreboardItem.getValue(), watched: await getWatchedGameIds(),
+  };
+  return {
+    hideAll: board?.hideAll !== false,
+    saved: Array.isArray(board?.saved) ? board.saved.filter((g) => validMatch(g, source)) : [],
+    watched: cleanGameIds(board?.watched),
+  };
+}
+
+export function watchBoard(source: BoardSource, update: (board: BoardState) => void, fail: () => void) {
+  let revision = 0;
+  function refresh() {
+    const current = ++revision;
+    void readBoard(source).then((state) => {
+      if (current === revision) update(state);
+    }, () => { if (current === revision) fail(); });
+  }
+  const stops = source === 'demo' ? [practiceItem.watch(refresh)]
+    : [scoreboardItem.watch(refresh), watchedGameIdsItem.watch(refresh)];
+  refresh();
+  return () => { revision++; stops.forEach((stop) => stop()); };
+}
+
+export type BoardAction =
+  | { action: 'mode'; hideAll: boolean }
+  | { action: 'reset' }
+  | { action: 'save' | 'remove' | 'watch' | 'unwatch'; game: SavedMatch };
+
+export async function updateBoard(source: BoardSource, change: BoardAction): Promise<void> {
+  if (!change || typeof change !== 'object') throw new Error('Invalid scoreboard change');
+  switch (change.action) {
+    case 'mode':
+      if (typeof change.hideAll !== 'boolean') throw new Error('Invalid scoreboard mode');
+      break;
+    case 'reset':
+      if (source !== 'demo') throw new Error('Only practice can be reset');
+      break;
+    case 'save':
+    case 'remove':
+    case 'watch':
+    case 'unwatch':
+      if (!validMatch(change.game, source)) throw new Error('Invalid matchup');
+      break;
+    default:
+      throw new Error('Unknown scoreboard change');
+  }
+  if (source === 'espn' && (change.action === 'watch' || change.action === 'unwatch')) {
+    return setGameWatched(change.game.id, change.action === 'watch');
+  }
+  await withLock(source === 'demo' ? 'practice' : 'watchedGameIds', async () => {
+    const board = await readBoard(source);
+    if (change.action === 'reset') return practiceItem.removeValue();
+    if (change.action === 'mode') {
+      board.hideAll = change.hideAll;
+    } else if ('game' in change) {
+      const { id, away, home, date } = change.game;
+      board.saved = board.saved.filter((g) => g.id !== id);
+      if (change.action === 'save') board.saved.unshift({ id, away, home, date });
+      if (change.action !== 'remove') {
+        board.watched = board.watched.filter((key) => key !== id);
+        if (change.action === 'watch') board.watched.push(id);
+      }
+    }
+    if (source === 'demo') return practiceItem.setValue(board);
+    const item = { item: scoreboardItem, value: { hideAll: board.hideAll, saved: board.saved } };
+    if (change.action === 'save') {
+      await storage.setItems([item, { item: watchedGameIdsItem, value: board.watched }]);
+    } else {
+      await scoreboardItem.setValue(item.value);
+    }
+  });
 }

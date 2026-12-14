@@ -1,3 +1,4 @@
+import { updateBoard } from '@/lib/extension-storage';
 import {
   ensureRefreshAlarm,
   isRefreshMessage,
@@ -29,6 +30,10 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type === 'stopspoiling:board') {
+      void updateBoard('espn', message.change).then(() => sendResponse(true), () => sendResponse(false));
+      return true;
+    }
     if (!isRefreshMessage(message)) return undefined;
     void refreshSchedule().then(sendResponse);
     return true; // answer asynchronously
