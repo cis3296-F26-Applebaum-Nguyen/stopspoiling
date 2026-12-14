@@ -5,6 +5,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import App from '@/entrypoints/popup/App';
 import { toUtcTime, type Schedule } from '@stopspoiling/shared';
 import { favoriteTeamIdsItem, lastRefreshErrorItem, scheduleItem, watchedGameIdsItem } from '@/lib/extension-storage';
+import type { SiteInfo } from '@/lib/page-state';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -52,8 +53,25 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
+});
+
+it('accepts the first scoreboard response even if ESPN takes longer than the polling interval', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ id: 7 }] as never);
+  let respond!: (info: SiteInfo) => void;
+  const reply = new Promise<SiteInfo>((resolve) => { respond = resolve; });
+  const send = vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockReturnValue(reply as never);
+
+  await renderPopup();
+  expect(container.textContent).toContain('Checking this tab…');
+  await act(async () => vi.advanceTimersByTimeAsync(2300));
+  expect(send).toHaveBeenCalledTimes(1);
+
+  await act(async () => respond({ hostname: 'www.espn.com', scoreboard: [], ready: true }));
+  expect(container.textContent).toContain('Connected · no games detected');
 });
 
 describe('watch-list dashboard', () => {
