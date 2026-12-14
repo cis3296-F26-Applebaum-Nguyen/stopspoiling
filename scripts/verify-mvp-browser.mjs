@@ -15,6 +15,7 @@ const profile = await mkdtemp(join(tmpdir(), 'stopspoiling-mvp-'));
 const scheduleUrl = 'https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/schedule.json';
 const scoreboardUrl = 'https://www.espn.com/nba/scoreboard';
 const homepageUrl = 'https://www.espn.com/';
+const nbaLandingUrl = 'https://www.espn.com/nba/';
 const blur = '[data-ss-blurred]';
 const scores = '.ScoreCell__Score';
 const html = `<!doctype html><section class="Scoreboard" id="1234"><article class="ScoreCell">
@@ -29,6 +30,8 @@ const homepageHtml = `<!doctype html>
   <div class="HeaderScoreboard">
     <div class="ScoreCell" id="nba-ticker">
       <a href="/nba/game/_/gameId/1234"></a>
+      <span class="ScoreboardScoreCell__Value">26</span>
+      <span class="ScoreCell__WinnerIcon" aria-label="Winner">▶</span>
       <span class="ScoreCell__TeamName">PHI</span><span class="ScoreCell__Score">112</span>
       <span class="ScoreCell__TeamName">BOS</span><span class="ScoreCell__Score">108</span>
     </div>
@@ -77,6 +80,7 @@ async function launch() {
     ? route.abort('internetdisconnected')
     : route.fulfill({ json: schedule }));
   await context.route(homepageUrl, (route) => route.fulfill({ contentType: 'text/html', body: homepageHtml }));
+  await context.route(nbaLandingUrl, (route) => route.fulfill({ contentType: 'text/html', body: homepageHtml }));
   await context.route(scoreboardUrl, (route) => route.fulfill({ contentType: 'text/html', body: html }));
 }
 
@@ -87,7 +91,7 @@ async function expectBlur(page, count) {
 
 // Sample visible score styles before paint on each animation frame. This
 // detects exposure on the fixture during the frames the browser sampled.
-async function sampleScoreFrames(page) {
+async function sampleScoreFrames(page, scoreSelector = scores) {
   await page.addInitScript((selector) => {
     const evidence = { frames: 0, unblurredFrames: 0 };
     window.scoreFrameEvidence = evidence;
@@ -106,7 +110,7 @@ async function sampleScoreFrames(page) {
       requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
-  }, scores);
+  }, scoreSelector);
 }
 
 async function expectProtectedFrames(page, phase) {
@@ -135,21 +139,36 @@ try {
   await expectBlur(board, 2);
   const homepage = await context.newPage();
   await homepage.goto(homepageUrl);
-  await homepage.bringToFront();
+  const nbaLanding = await context.newPage();
+  await sampleScoreFrames(nbaLanding,
+    '.cscore.nba .cscore_score, #nba-ticker .ScoreCell__Score, #nba-ticker .ScoreboardScoreCell__Value, #nba-ticker .ScoreCell__WinnerIcon');
+  await nbaLanding.goto(nbaLandingUrl);
+  await nbaLanding.bringToFront();
   await popup.reload();
-  await expectBlur(homepage, 4);
+  await expectBlur(homepage, 5);
+  await expectBlur(nbaLanding, 5);
   assert.equal(await homepage.locator(`#college-ticker ${blur}`).count(), 0);
+  assert.equal(await nbaLanding.locator(`#college-ticker ${blur}`).count(), 0);
   assert.equal(await homepage.locator('.cscore.nba [data-ss-neutral]').count(), 2);
+  assert.equal(await nbaLanding.locator('.cscore.nba [data-ss-neutral]').count(), 2);
+  assert.equal(await nbaLanding.locator('#nba-ticker .ScoreCell__WinnerIcon').evaluate(
+    (node) => getComputedStyle(node).visibility,
+  ), 'hidden');
+  await expectProtectedFrames(nbaLanding, 'NBA landing page cold load');
   const homepageMode = popup.getByRole('switch', { name: 'Hide all unwatched scores' });
   await homepageMode.click();
   await expectBlur(homepage, 0);
+  await expectBlur(nbaLanding, 0);
   await homepageMode.click();
-  await expectBlur(homepage, 4);
+  await expectBlur(homepage, 5);
+  await expectBlur(nbaLanding, 5);
   await popup.getByRole('button', { name: 'Pause on this site' }).click();
   await expectBlur(homepage, 0);
+  await expectBlur(nbaLanding, 0);
   await popup.getByRole('button', { name: 'Resume on this site' }).click();
-  await expectBlur(homepage, 4);
-  console.log('PASS homepage hide-all, winner hints, non-NBA scores, toggling and pause');
+  await expectBlur(homepage, 5);
+  await expectBlur(nbaLanding, 5);
+  console.log('PASS ESPN homepage and NBA landing-page hide-all, non-NBA scores, toggling and pause');
   await board.getByRole('button', { name: /^Save for later/ }).click();
   await popup.locator('.saved-list a').filter({ hasText: 'Celtics' }).waitFor();
   await mode.click();
@@ -177,7 +196,9 @@ try {
   await popup.locator('.saved-list').getByRole('button', { name: /^Mark/ }).click();
   await expectBlur(board, 0);
   await expectBlur(homepage, 0);
+  await expectBlur(nbaLanding, 0);
   await homepage.close();
+  await nbaLanding.close();
   await board.getByRole('button', { name: /^Mark unwatched/ }).click();
   await board.getByRole('button', { name: /^Mark watched/ }).waitFor();
   await board.close();

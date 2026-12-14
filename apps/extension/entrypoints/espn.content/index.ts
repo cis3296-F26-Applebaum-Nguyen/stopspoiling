@@ -21,6 +21,7 @@ import {
 import { applyPauseState, isSiteMessage, type SiteInfo } from '@/lib/page-state';
 import {
   applyEspnProtection,
+  isEspnLandingPage,
   observeEspnChanges,
 } from '@/lib/sites/espn';
 import {
@@ -76,7 +77,7 @@ function applyProtection(doc: Document = document): void {
     ...currentState,
     watchedGameIds: currentState.board.watched,
     hideAllOnBoard: onBoard && currentState.board.hideAll,
-    hideAllOnHomepage: location.pathname === '/' && currentState.board.hideAll,
+    hideAllOnLandingPage: isEspnLandingPage(location.pathname) && currentState.board.hideAll,
     saved: currentState.board.saved,
     hostname: location.hostname,
     now: new Date(),
@@ -261,7 +262,7 @@ export default defineContentScript({
 
         sendResponse({
           hostname: location.hostname,
-          homepage: location.pathname === '/',
+          landingPage: isEspnLandingPage(location.pathname),
           scoreboard: isNbaScoreboard(location.pathname)
             ? [...boardGames(document, 'espn', currentState.schedule).values()] : undefined,
           ready: stateLoaded,

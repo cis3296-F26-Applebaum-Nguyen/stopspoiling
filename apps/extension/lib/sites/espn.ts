@@ -166,6 +166,11 @@ export function findEspnGameBlocks(
     .filter((block): block is EspnGameBlock => block !== null);
 }
 
+/** ESPN's general and NBA landing pages share the same score strips. */
+export function isEspnLandingPage(pathname: string): boolean {
+  return pathname === '/' || pathname === '/nba' || pathname === '/nba/';
+}
+
 export interface EspnProtectionState {
   schedule: Schedule | null;
   settings: Settings;
@@ -173,7 +178,7 @@ export interface EspnProtectionState {
   hostname: string;
   now?: Date;
   hideAllOnBoard?: boolean;
-  hideAllOnHomepage?: boolean;
+  hideAllOnLandingPage?: boolean;
   source?: 'demo';
   saved?: readonly SavedMatch[];
 }
@@ -348,7 +353,7 @@ export function applyEspnProtection(
       block.container.querySelector('a[href*="/nba/"]');
     const hideAll = hasNbaMatchup && (
       (state.hideAllOnBoard && (block.container.closest('.Scoreboard') || nbaTickerCard)) ||
-      (state.hideAllOnHomepage && (block.container.matches(ESPN_HOMEPAGE_CARD_SELECTOR) || nbaTickerCard))
+      (state.hideAllOnLandingPage && (block.container.matches(ESPN_HOMEPAGE_CARD_SELECTOR) || nbaTickerCard))
     );
     const saved = state.saved?.some((entry) => entry.id === gameId);
     const scheduledProtection = game?.status === 'scheduled' && game.startTimeUtc !== null &&
