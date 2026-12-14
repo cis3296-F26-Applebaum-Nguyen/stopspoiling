@@ -76,6 +76,7 @@ function applyProtection(doc: Document = document): void {
     ...currentState,
     watchedGameIds: currentState.board.watched,
     hideAllOnBoard: onBoard && currentState.board.hideAll,
+    hideAllOnHomepage: location.pathname === '/' && currentState.board.hideAll,
     saved: currentState.board.saved,
     hostname: location.hostname,
     now: new Date(),
@@ -260,6 +261,7 @@ export default defineContentScript({
 
         sendResponse({
           hostname: location.hostname,
+          homepage: location.pathname === '/',
           scoreboard: isNbaScoreboard(location.pathname)
             ? [...boardGames(document, 'espn', currentState.schedule).values()] : undefined,
           ready: stateLoaded,

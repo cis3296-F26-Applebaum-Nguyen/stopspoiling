@@ -14,12 +14,30 @@ const extension = resolve(extensionPath);
 const profile = await mkdtemp(join(tmpdir(), 'stopspoiling-mvp-'));
 const scheduleUrl = 'https://cis3296-f26-applebaum-nguyen.github.io/stopspoiling/schedule.json';
 const scoreboardUrl = 'https://www.espn.com/nba/scoreboard';
+const homepageUrl = 'https://www.espn.com/';
 const blur = '[data-ss-blurred]';
 const scores = '.ScoreCell__Score';
 const html = `<!doctype html><section class="Scoreboard" id="1234"><article class="ScoreCell">
   <span class="ScoreCell__TeamName">76ers</span><span class="ScoreCell__Score">112</span>
   <span class="ScoreCell__TeamName">Celtics</span><span class="ScoreCell__Score">108</span>
 </article></section>`;
+const homepageHtml = `<!doctype html>
+  <div class="cscore nba" data-id="1234">
+    <div class="cscore_team"><span class="cscore_name--abbrev">PHI</span><span class="cscore_score">112</span></div>
+    <div class="cscore_team"><span class="cscore_name--abbrev">BOS</span><span class="cscore_score">108</span></div>
+  </div>
+  <div class="HeaderScoreboard">
+    <div class="ScoreCell" id="nba-ticker">
+      <a href="/nba/game/_/gameId/1234"></a>
+      <span class="ScoreCell__TeamName">PHI</span><span class="ScoreCell__Score">112</span>
+      <span class="ScoreCell__TeamName">BOS</span><span class="ScoreCell__Score">108</span>
+    </div>
+    <div class="ScoreCell" id="college-ticker">
+      <a href="/mens-college-basketball/game/_/gameId/9999"></a>
+      <span class="ScoreCell__TeamName">MIA</span><span class="ScoreCell__Score">77</span>
+      <span class="ScoreCell__TeamName">BOS</span><span class="ScoreCell__Score">70</span>
+    </div>
+  </div>`;
 const hour = 3_600_000;
 const utc = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 const now = Date.now();
@@ -58,6 +76,7 @@ async function launch() {
   await context.route(scheduleUrl, (route) => failSchedule
     ? route.abort('internetdisconnected')
     : route.fulfill({ json: schedule }));
+  await context.route(homepageUrl, (route) => route.fulfill({ contentType: 'text/html', body: homepageHtml }));
   await context.route(scoreboardUrl, (route) => route.fulfill({ contentType: 'text/html', body: html }));
 }
 
@@ -114,6 +133,23 @@ try {
   await board.goto(scoreboardUrl);
   const mode = board.getByRole('switch', { name: 'Hide all unwatched scores' });
   await expectBlur(board, 2);
+  const homepage = await context.newPage();
+  await homepage.goto(homepageUrl);
+  await homepage.bringToFront();
+  await popup.reload();
+  await expectBlur(homepage, 4);
+  assert.equal(await homepage.locator(`#college-ticker ${blur}`).count(), 0);
+  assert.equal(await homepage.locator('.cscore.nba [data-ss-neutral]').count(), 2);
+  const homepageMode = popup.getByRole('switch', { name: 'Hide all unwatched scores' });
+  await homepageMode.click();
+  await expectBlur(homepage, 0);
+  await homepageMode.click();
+  await expectBlur(homepage, 4);
+  await popup.getByRole('button', { name: 'Pause on this site' }).click();
+  await expectBlur(homepage, 0);
+  await popup.getByRole('button', { name: 'Resume on this site' }).click();
+  await expectBlur(homepage, 4);
+  console.log('PASS homepage hide-all, winner hints, non-NBA scores, toggling and pause');
   await board.getByRole('button', { name: /^Save for later/ }).click();
   await popup.locator('.saved-list a').filter({ hasText: 'Celtics' }).waitFor();
   await mode.click();
@@ -140,6 +176,8 @@ try {
 
   await popup.locator('.saved-list').getByRole('button', { name: /^Mark/ }).click();
   await expectBlur(board, 0);
+  await expectBlur(homepage, 0);
+  await homepage.close();
   await board.getByRole('button', { name: /^Mark unwatched/ }).click();
   await board.getByRole('button', { name: /^Mark watched/ }).waitFor();
   await board.close();

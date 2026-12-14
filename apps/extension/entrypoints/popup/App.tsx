@@ -29,7 +29,7 @@ export default function App({ useSampleWhenEmpty = import.meta.env.DEV }: Props)
   const board = useBoard(source);
   const site = tab.info?.hostname ?? null;
   const currentGames = tab.info?.scoreboard;
-  const boardActive = !!currentGames?.length && board?.value?.hideAll === true;
+  const boardActive = (!!currentGames?.length || tab.info?.homepage === true) && board?.value?.hideAll === true;
   const paused = isPaused(settings, site ?? undefined);
   const firstRun = favoriteTeamIds.length === 0;
 

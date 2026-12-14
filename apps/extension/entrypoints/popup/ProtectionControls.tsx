@@ -48,7 +48,7 @@ export default function ProtectionControls({ settings, hasSchedule, site, boardA
             : sitePaused
               ? `scores show on ${site}`
               : boardActive
-                ? 'NBA scoreboard'
+                ? 'All unwatched NBA scores'
                 : hasSchedule
                 ? `${settings.favoriteTeamIds.length} ${settings.favoriteTeamIds.length === 1 ? 'team' : 'teams'} selected`
                 : 'No schedule'}
