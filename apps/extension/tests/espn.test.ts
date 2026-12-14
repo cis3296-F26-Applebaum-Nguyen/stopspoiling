@@ -806,6 +806,35 @@ describe('ESPN homepage score strip (#62)', () => {
   });
 });
 
+it('hides featured NBA scores and result hints until the game is watched', () => {
+  const team = (side: string, name: string, score: number, record: string) => `
+    <div class="team team-${side}">
+      <div class="team-container icon-font-after">
+        <span class="team-name"><span class="long-name">${name}</span><span class="short-name">${name}</span></span>
+        <span class="record">${record}</span>
+      </div>
+      <div class="score-container"><span class="score update__score icon-font-after">${score}</span></div>
+    </div>`;
+  document.body.innerHTML = `
+    <header class="game-strip post nba team-b-winner">
+      <a class="competitors" href="/nba/game/_/gameId/401910100/pistons-pacers">
+        ${team('a', 'Pistons', 108, '15-9')}
+        <div class="game-status"><span class="game-time">Final</span></div>
+        ${team('b', 'Pacers', 122, '10-15')}
+      </a>
+    </header>`;
+
+  const state = { schedule: null, settings: { ...SETTINGS, favoriteTeamIds: [] },
+    watchedGameIds: [], hostname: 'www.espn.com', hideAllOnLandingPage: true };
+  expect(applyEspnProtection(document, state)).toBe(1);
+  expect(document.querySelectorAll('.score[data-ss-blurred][data-ss-game-id="espn:401910100"]')).toHaveLength(2);
+  expect(document.querySelectorAll('.team[data-ss-neutral]')).toHaveLength(2);
+  expect(document.querySelectorAll('.record[data-ss-hidden]')).toHaveLength(2);
+
+  expect(applyEspnProtection(document, { ...state, watchedGameIds: ['espn:401910100'] })).toBe(0);
+  expect(document.querySelector('[data-ss-blurred], [data-ss-neutral], [data-ss-hidden]')).toBeNull();
+});
+
 describe('ESPN game ids (#56)', () => {
   // Shaped like the score strip on /nba/scoreboard on Dec 12, 2026: no date on the card.
   const stripCell = (espnId: number, scoreId: string) => `

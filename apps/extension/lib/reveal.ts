@@ -36,7 +36,8 @@ html:not([data-stopspoiling-paused]) [${BLURRED_ATTRIBUTE}] {
 html:not([data-stopspoiling-paused]) [${HIDDEN_ATTRIBUTE}] {
   visibility: hidden !important;
 }
-html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}]::after {
+html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}]::after,
+html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}] .icon-font-after::after {
   visibility: hidden !important;
 }
 html:not([data-stopspoiling-paused]) [${NEUTRAL_ATTRIBUTE}] * {

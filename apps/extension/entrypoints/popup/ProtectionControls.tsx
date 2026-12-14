@@ -84,24 +84,25 @@ export function useCurrentEspnTab() {
   const [tab, setTab] = useState<{ id?: number; info?: SiteInfo; checking: boolean }>({ checking: true });
   useEffect(() => {
     let active = true;
-    let revision = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     async function check() {
-      const current = ++revision;
       let id: number | undefined;
       let info: SiteInfo | undefined;
       try {
         const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
+        if (!active) return;
         id = currentTab?.id;
         if (id !== undefined) info = await browser.tabs.sendMessage(id, SITE_MESSAGE);
       } catch {
         // Pages without the content script do not answer.
       }
-      if (active && current === revision) setTab({ id, info, checking: false });
+      if (!active) return;
+      setTab({ id, info, checking: false });
+      // Recheck for scoreboard date changes without discarding slow tab responses.
+      timer = setTimeout(() => void check(), 2000);
     }
     void check();
-    // The popup can stay open on a pinned extension page while ESPN changes date.
-    const timer = setInterval(() => void check(), 2000);
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; clearTimeout(timer); };
   }, []);
   return tab;
 }
