@@ -173,6 +173,7 @@ export interface EspnProtectionState {
   hostname: string;
   now?: Date;
   hideAllOnBoard?: boolean;
+  hideAllOnHomepage?: boolean;
   source?: 'demo';
   saved?: readonly SavedMatch[];
 }
@@ -343,9 +344,11 @@ export function applyEspnProtection(
     const upcoming = Boolean(block.container.closest('.Scoreboard')?.querySelector('.ScoreboardScoreCell--pre'));
     const paused = state.settings.pausedGlobally || pausedForSite;
     const watched = gameId !== null && state.watchedGameIds.includes(gameId);
-    const boardGame = state.hideAllOnBoard && hasNbaMatchup && (
-      block.container.closest('.Scoreboard') ||
-      (block.container.closest('.HeaderScoreboard') && block.container.querySelector('a[href*="/nba/"]'))
+    const nbaTickerCard = block.container.closest('.HeaderScoreboard') &&
+      block.container.querySelector('a[href*="/nba/"]');
+    const hideAll = hasNbaMatchup && (
+      (state.hideAllOnBoard && (block.container.closest('.Scoreboard') || nbaTickerCard)) ||
+      (state.hideAllOnHomepage && (block.container.matches(ESPN_HOMEPAGE_CARD_SELECTOR) || nbaTickerCard))
     );
     const saved = state.saved?.some((entry) => entry.id === gameId);
     const scheduledProtection = game?.status === 'scheduled' && game.startTimeUtc !== null &&
@@ -355,7 +358,7 @@ export function applyEspnProtection(
         windowHours: state.settings.spoilerWindowHours,
       });
     const protectedGame = !paused && !watched && !upcoming && !!gameId &&
-      (boardGame || saved || scheduledProtection);
+      (hideAll || saved || scheduledProtection);
 
     if (!protectedGame || !gameId) {
       clearProtection(block);
