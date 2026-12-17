@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-17T02:26:59Z",
+  "generatedAt": "2026-12-17T03:24:42Z",
   "games": [
     {
       "id": "espn:401937107",
@@ -432,7 +432,7 @@
       "league": "NBA",
       "homeTeamId": "nba-min",
       "awayTeamId": "nba-lal",
-      "startTimeUtc": "2026-12-17T02:30:00Z",
+      "startTimeUtc": "2026-12-17T02:47:00Z",
       "status": "scheduled"
     },
     {
