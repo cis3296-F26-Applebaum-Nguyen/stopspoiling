@@ -1,112 +1,8 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-17T23:24:28Z",
+  "generatedAt": "2026-12-18T00:40:30Z",
   "games": [
-    {
-      "id": "espn:401937107",
-      "league": "NBA",
-      "homeTeamId": "nba-cha",
-      "awayTeamId": "nba-nyk",
-      "startTimeUtc": "2026-12-11T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937108",
-      "league": "NBA",
-      "homeTeamId": "nba-orl",
-      "awayTeamId": "nba-chi",
-      "startTimeUtc": "2026-12-11T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937109",
-      "league": "NBA",
-      "homeTeamId": "nba-was",
-      "awayTeamId": "nba-ind",
-      "startTimeUtc": "2026-12-11T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401938680",
-      "league": "NBA",
-      "homeTeamId": "nba-phi",
-      "awayTeamId": "nba-det",
-      "startTimeUtc": "2026-12-11T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937110",
-      "league": "NBA",
-      "homeTeamId": "nba-bkn",
-      "awayTeamId": "nba-nop",
-      "startTimeUtc": "2026-12-11T00:30:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937111",
-      "league": "NBA",
-      "homeTeamId": "nba-mia",
-      "awayTeamId": "nba-cle",
-      "startTimeUtc": "2026-12-11T00:30:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937112",
-      "league": "NBA",
-      "homeTeamId": "nba-mil",
-      "awayTeamId": "nba-tor",
-      "startTimeUtc": "2026-12-11T01:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401938765",
-      "league": "NBA",
-      "homeTeamId": "nba-dal",
-      "awayTeamId": "nba-por",
-      "startTimeUtc": "2026-12-11T01:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937113",
-      "league": "NBA",
-      "homeTeamId": "nba-phx",
-      "awayTeamId": "nba-okc",
-      "startTimeUtc": "2026-12-11T02:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937114",
-      "league": "NBA",
-      "homeTeamId": "nba-gsw",
-      "awayTeamId": "nba-den",
-      "startTimeUtc": "2026-12-11T03:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937115",
-      "league": "NBA",
-      "homeTeamId": "nba-lal",
-      "awayTeamId": "nba-uta",
-      "startTimeUtc": "2026-12-11T03:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937116",
-      "league": "NBA",
-      "homeTeamId": "nba-sac",
-      "awayTeamId": "nba-min",
-      "startTimeUtc": "2026-12-11T03:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401937117",
-      "league": "NBA",
-      "homeTeamId": "nba-lac",
-      "awayTeamId": "nba-hou",
-      "startTimeUtc": "2026-12-11T03:30:00Z",
-      "status": "scheduled"
-    },
     {
       "id": "espn:401909456",
       "league": "NBA",
@@ -889,6 +785,46 @@
       "homeTeamId": "nba-lac",
       "awayTeamId": "nba-gsw",
       "startTimeUtc": "2026-12-24T03:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401909097",
+      "league": "NBA",
+      "homeTeamId": "nba-nyk",
+      "awayTeamId": "nba-sas",
+      "startTimeUtc": "2026-12-25T17:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401909098",
+      "league": "NBA",
+      "homeTeamId": "nba-bos",
+      "awayTeamId": "nba-mia",
+      "startTimeUtc": "2026-12-25T19:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401909099",
+      "league": "NBA",
+      "homeTeamId": "nba-lal",
+      "awayTeamId": "nba-phi",
+      "startTimeUtc": "2026-12-25T22:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401909100",
+      "league": "NBA",
+      "homeTeamId": "nba-min",
+      "awayTeamId": "nba-okc",
+      "startTimeUtc": "2026-12-26T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401909101",
+      "league": "NBA",
+      "homeTeamId": "nba-gsw",
+      "awayTeamId": "nba-den",
+      "startTimeUtc": "2026-12-26T03:30:00Z",
       "status": "scheduled"
     }
   ]
