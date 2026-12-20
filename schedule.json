@@ -1,72 +1,8 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-19T23:23:39Z",
+  "generatedAt": "2026-12-20T00:40:28Z",
   "games": [
-    {
-      "id": "espn:401910090",
-      "league": "NBA",
-      "homeTeamId": "nba-mem",
-      "awayTeamId": "nba-mil",
-      "startTimeUtc": "2026-12-12T22:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910091",
-      "league": "NBA",
-      "homeTeamId": "nba-was",
-      "awayTeamId": "nba-cha",
-      "startTimeUtc": "2026-12-13T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910092",
-      "league": "NBA",
-      "homeTeamId": "nba-phi",
-      "awayTeamId": "nba-orl",
-      "startTimeUtc": "2026-12-13T00:30:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910093",
-      "league": "NBA",
-      "homeTeamId": "nba-cle",
-      "awayTeamId": "nba-gsw",
-      "startTimeUtc": "2026-12-13T01:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910094",
-      "league": "NBA",
-      "homeTeamId": "nba-mia",
-      "awayTeamId": "nba-nyk",
-      "startTimeUtc": "2026-12-13T01:30:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910095",
-      "league": "NBA",
-      "homeTeamId": "nba-phx",
-      "awayTeamId": "nba-min",
-      "startTimeUtc": "2026-12-13T02:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910096",
-      "league": "NBA",
-      "homeTeamId": "nba-uta",
-      "awayTeamId": "nba-den",
-      "startTimeUtc": "2026-12-13T02:30:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910097",
-      "league": "NBA",
-      "homeTeamId": "nba-por",
-      "awayTeamId": "nba-atl",
-      "startTimeUtc": "2026-12-13T03:00:00Z",
-      "status": "scheduled"
-    },
     {
       "id": "espn:401910098",
       "league": "NBA",
@@ -881,6 +817,102 @@
       "homeTeamId": "nba-lac",
       "awayTeamId": "nba-mem",
       "startTimeUtc": "2026-12-27T03:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910195",
+      "league": "NBA",
+      "homeTeamId": "nba-hou",
+      "awayTeamId": "nba-okc",
+      "startTimeUtc": "2026-12-27T20:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910196",
+      "league": "NBA",
+      "homeTeamId": "nba-cle",
+      "awayTeamId": "nba-was",
+      "startTimeUtc": "2026-12-27T23:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910197",
+      "league": "NBA",
+      "homeTeamId": "nba-mia",
+      "awayTeamId": "nba-cha",
+      "startTimeUtc": "2026-12-27T23:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910198",
+      "league": "NBA",
+      "homeTeamId": "nba-nyk",
+      "awayTeamId": "nba-bkn",
+      "startTimeUtc": "2026-12-27T23:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910199",
+      "league": "NBA",
+      "homeTeamId": "nba-orl",
+      "awayTeamId": "nba-mil",
+      "startTimeUtc": "2026-12-27T23:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910200",
+      "league": "NBA",
+      "homeTeamId": "nba-sac",
+      "awayTeamId": "nba-uta",
+      "startTimeUtc": "2026-12-27T23:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910201",
+      "league": "NBA",
+      "homeTeamId": "nba-det",
+      "awayTeamId": "nba-por",
+      "startTimeUtc": "2026-12-28T00:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910202",
+      "league": "NBA",
+      "homeTeamId": "nba-sas",
+      "awayTeamId": "nba-atl",
+      "startTimeUtc": "2026-12-28T00:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910203",
+      "league": "NBA",
+      "homeTeamId": "nba-den",
+      "awayTeamId": "nba-ind",
+      "startTimeUtc": "2026-12-28T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910204",
+      "league": "NBA",
+      "homeTeamId": "nba-gsw",
+      "awayTeamId": "nba-min",
+      "startTimeUtc": "2026-12-28T01:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910205",
+      "league": "NBA",
+      "homeTeamId": "nba-lac",
+      "awayTeamId": "nba-phi",
+      "startTimeUtc": "2026-12-28T02:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910206",
+      "league": "NBA",
+      "homeTeamId": "nba-lal",
+      "awayTeamId": "nba-mem",
+      "startTimeUtc": "2026-12-28T02:00:00Z",
       "status": "scheduled"
     }
   ]
