@@ -1,32 +1,8 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-29T23:24:19Z",
+  "generatedAt": "2026-12-30T00:41:55Z",
   "games": [
-    {
-      "id": "espn:401910169",
-      "league": "NBA",
-      "homeTeamId": "nba-was",
-      "awayTeamId": "nba-tor",
-      "startTimeUtc": "2026-12-23T00:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910170",
-      "league": "NBA",
-      "homeTeamId": "nba-okc",
-      "awayTeamId": "nba-det",
-      "startTimeUtc": "2026-12-23T01:00:00Z",
-      "status": "scheduled"
-    },
-    {
-      "id": "espn:401910171",
-      "league": "NBA",
-      "homeTeamId": "nba-gsw",
-      "awayTeamId": "nba-dal",
-      "startTimeUtc": "2026-12-23T03:30:00Z",
-      "status": "scheduled"
-    },
     {
       "id": "espn:401910172",
       "league": "NBA",
@@ -881,6 +857,46 @@
       "homeTeamId": "nba-sac",
       "awayTeamId": "nba-det",
       "startTimeUtc": "2027-01-06T03:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910274",
+      "league": "NBA",
+      "homeTeamId": "nba-bkn",
+      "awayTeamId": "nba-uta",
+      "startTimeUtc": "2027-01-07T00:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910275",
+      "league": "NBA",
+      "homeTeamId": "nba-phi",
+      "awayTeamId": "nba-okc",
+      "startTimeUtc": "2027-01-07T00:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910276",
+      "league": "NBA",
+      "homeTeamId": "nba-nop",
+      "awayTeamId": "nba-por",
+      "startTimeUtc": "2027-01-07T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910277",
+      "league": "NBA",
+      "homeTeamId": "nba-sas",
+      "awayTeamId": "nba-ind",
+      "startTimeUtc": "2027-01-07T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910278",
+      "league": "NBA",
+      "homeTeamId": "nba-gsw",
+      "awayTeamId": "nba-nyk",
+      "startTimeUtc": "2027-01-07T03:00:00Z",
       "status": "scheduled"
     }
   ]
