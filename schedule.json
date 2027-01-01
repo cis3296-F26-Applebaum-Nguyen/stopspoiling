@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "league": "NBA",
-  "generatedAt": "2026-12-31T23:24:10Z",
+  "generatedAt": "2027-01-01T00:45:23Z",
   "games": [
     {
       "id": "espn:401909097",
@@ -873,6 +873,70 @@
       "homeTeamId": "nba-sac",
       "awayTeamId": "nba-chi",
       "startTimeUtc": "2027-01-08T03:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910291",
+      "league": "NBA",
+      "homeTeamId": "nba-phi",
+      "awayTeamId": "nba-mia",
+      "startTimeUtc": "2027-01-09T00:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910292",
+      "league": "NBA",
+      "homeTeamId": "nba-was",
+      "awayTeamId": "nba-min",
+      "startTimeUtc": "2027-01-09T00:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910293",
+      "league": "NBA",
+      "homeTeamId": "nba-tor",
+      "awayTeamId": "nba-uta",
+      "startTimeUtc": "2027-01-09T00:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910294",
+      "league": "NBA",
+      "homeTeamId": "nba-nop",
+      "awayTeamId": "nba-orl",
+      "startTimeUtc": "2027-01-09T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910295",
+      "league": "NBA",
+      "homeTeamId": "nba-sas",
+      "awayTeamId": "nba-mem",
+      "startTimeUtc": "2027-01-09T01:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910296",
+      "league": "NBA",
+      "homeTeamId": "nba-dal",
+      "awayTeamId": "nba-phx",
+      "startTimeUtc": "2027-01-09T02:30:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910297",
+      "league": "NBA",
+      "homeTeamId": "nba-lal",
+      "awayTeamId": "nba-det",
+      "startTimeUtc": "2027-01-09T03:00:00Z",
+      "status": "scheduled"
+    },
+    {
+      "id": "espn:401910298",
+      "league": "NBA",
+      "homeTeamId": "nba-sac",
+      "awayTeamId": "nba-nyk",
+      "startTimeUtc": "2027-01-09T03:00:00Z",
       "status": "scheduled"
     }
   ]
